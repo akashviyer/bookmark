@@ -3,7 +3,7 @@ import { View, TextInput, StyleSheet } from "react-native";
 import { Feather } from "@expo/vector-icons"; 
 import colors from "@/assets/colors";
 
-const SearchScreen = () => {
+const AddBook = () => {
   return (
     <View style={styles.container}>
       <View style={styles.searchContainer}>
@@ -51,4 +51,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SearchScreen;
+export default AddBook;

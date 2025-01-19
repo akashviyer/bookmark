@@ -1,17 +1,21 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { NavigationContainer } from '@react-navigation/native'
 import { Image } from "react-native";
-import SearchScreen from "./SearchScreen";
+import AddBook from "./AddBook"
+import Profile from "./Profile";
+// import ReadingList from "./ReadingList"
 import colors from "@/assets/colors";
 
-const BookshelfScreen = () => <SearchScreen />;
-const AddBookScreen = () => <SearchScreen />;
-const ProfileScreen = () => <SearchScreen />;
+const ReadingListScreen = () => <AddBook />;
+const AddBookScreen = () => <AddBook />;
+const ProfileScreen = () => <Profile />;
 
 const Tab = createBottomTabNavigator();
 
 const BottomTabNavigator = () => {
   return (
+    <NavigationContainer>
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
@@ -21,11 +25,11 @@ const BottomTabNavigator = () => {
     >
       <Tab.Screen
         name="Bookshelf"
-        component={BookshelfScreen}
+        component={ReadingListScreen}
         options={{
           tabBarIcon: ({ size }) => (
             <Image
-              source={require("../assets/images/bookshelf.png")}
+              source={require("../assets/icons/bookshelf.png")}
               style={{ width: size, height: size }}
             />
           ),
@@ -37,7 +41,7 @@ const BottomTabNavigator = () => {
         options={{
           tabBarIcon: ({ size }) => (
             <Image
-              source={require("../assets/images/add-book.png")}
+              source={require("../assets/icons/add-book.png")}
               style={{ width: size, height: size }}
             />
           ),
@@ -49,13 +53,14 @@ const BottomTabNavigator = () => {
         options={{
           tabBarIcon: ({ size }) => (
             <Image
-              source={require("../assets/images/profile.png")}
+              source={require("../assets/icons/profile.png")}
               style={{ width: size, height: size }}
             />
           ),
         }}
       />
     </Tab.Navigator>
+    </NavigationContainer>
   );
 };
 
