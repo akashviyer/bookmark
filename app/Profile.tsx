@@ -1,67 +1,74 @@
-import React, { useState } from 'react';
-import { View, Text, Image, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
+import React from 'react';
+import { View, Text, Image, FlatList, StyleSheet } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import colors from "@/assets/colors";
 
 interface Book {
   id: string;
   title: string;
-  description: string;
+  genre: string;
   coverUrl: any;
   rating: number;
 }
 
 const books: Book[] = [
-  { id: '1', title: 'Six of Crows', description: 'Adventure fantasy and prison breakout', coverUrl: require('../assets/placeholders/book1.png'), rating: 9 },
-  { id: '2', title: 'Throne of Glass', description: 'Fairies doing it', coverUrl: require('../assets/placeholders/book2.png'), rating: 7 },
-  { id: '3', title: 'Tomorrow and Tomorrow and Tomorrow', description: 'Video game love', coverUrl: require('../assets/placeholders/book3.png'), rating: 4 },
+  { id: '1', title: 'Six of Crows', genre: 'Fantasy, Romance, Young Adult', coverUrl: require('../assets/placeholders/book1.png'), rating: 9.8 },
+  { id: '2', title: 'Throne of Glass', genre: 'High Fantasy, Romance', coverUrl: require('../assets/placeholders/book2.png'), rating: 7.3 },
+  { id: '3', title: 'Tomorrow and Tomorrow and Tomorrow', genre: 'Contemporary, Coming-Of-Age, Romance, Literary Fiction', coverUrl: require('../assets/placeholders/book3.png'), rating: 4.5 },
 ];
 
 const getRatingColor = (rating: number) => {
-    // Map 1-10 to a hue range from red (0°) to green (120°)
-    const hue = ((rating - 1) / 9) * 120; // Scale 1-10 to 0-120 hue range
-    // Saturation and Lightness are kept fixed for vibrant colors
-    return `hsl(${hue}, 100%, 50%)`;
+  const hue = ((rating - 1) / 9) * 120;
+  return `hsl(${hue}, 70%, 50%)`;
 };
 
 const Profile: React.FC = () => {
-  const [isFollowing, setIsFollowing] = useState(false);
-
   return (
     <View style={styles.container}>
       {/* Profile Info */}
       <View style={styles.profileContainer}>
-        <Image source={require('../assets/placeholders/profile-placeholder.png')} style={styles.profilePic} />
+        <Image source={require('../assets/placeholders/bookmark_pfp.jpg')} style={styles.profilePic} />
         <View style={styles.userInfo}>
-          <Text style={styles.username}>User Name</Text>
-          <Text style={styles.bio}>This is a short bio about the user.</Text>
+          <Text style={styles.username}>Billy Joel</Text>
+          <Text style={styles.bio}>Slow down you're doing fine!</Text>
         </View>
-        <TouchableOpacity onPress={() => setIsFollowing(!isFollowing)} style={styles.heartButton}>
-          <FontAwesome name={isFollowing ? 'heart' : 'heart-o'} size={24} color="red" />
-        </TouchableOpacity>
       </View>
 
       {/* Stats Section */}
       <View style={styles.statsContainer}>
-        <Text style={styles.statItem}>📖 Top Genres: Fiction, Sci-Fi, Mystery</Text>
-        <Text style={styles.statItem}>📄 Pages Read: 12,345</Text>
-        <Text style={styles.statItem}>📚 Books Read: 50</Text>
+        <View style={styles.statRow}>
+          <Text style={styles.statCategory}>Genres</Text>
+          <Text style={styles.statValue}>Fiction, Sci-Fi, Mystery</Text>
+        </View>
+        <View style={styles.statRow}>
+          <Text style={styles.statCategory}>Books Read</Text>
+          <Text style={styles.statValue}>34</Text>
+        </View>
       </View>
+
+      {/* Reading List Header */}
+      <View style={styles.headerContainer}>
+        <FontAwesome name="book" size={20} color="#000" style={styles.bookIcon} />
+        <Text style={styles.readingListHeader}>My Marked Books</Text>
+      </View>
+      <View style={styles.headerSeparator} />
 
       {/* Book List */}
       <FlatList
         data={books}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View style={styles.bookItem}>
-            <Image source={item.coverUrl} style={styles.bookCover} />
-            <View style={styles.bookInfo}>
-              <Text style={styles.bookTitle}>{item.title}</Text>
-              <Text style={styles.bookDescription}>{item.description}</Text>
-              <View style={[styles.ratingBadge, { backgroundColor: getRatingColor(item.rating) }]}>
-                <Text style={styles.ratingText}>{item.rating}/10</Text>
+          <View>
+            <View style={styles.bookItem}>
+              <Image source={item.coverUrl} style={styles.bookCover} />
+              <View style={styles.bookInfo}>
+                <Text style={styles.bookTitle}>{item.title}</Text>
+                <Text style={styles.bookGenre}>{item.genre}</Text>
               </View>
+              <Text style={[styles.ratingText, { color: getRatingColor(item.rating) }]}>
+                {item.rating.toFixed(1)}
+              </Text>
             </View>
+            <View style={styles.separator} />
           </View>
         )}
       />
@@ -70,22 +77,27 @@ const Profile: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.linen, padding: 20 },
+  container: { flex: 1, backgroundColor: '#fff', padding: 20 },
   profileContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
   profilePic: { width: 80, height: 80, borderRadius: 40, marginRight: 15 },
   userInfo: { flex: 1 },
-  username: { fontSize: 22, fontWeight: 'bold', color: colors.camel },
-  bio: { fontSize: 14, color: colors.taupe },
-  heartButton: { marginLeft: 10 },
+  username: { fontSize: 22, fontWeight: 'bold', color: '#000' },
+  bio: { fontSize: 14, color: '#000' },
   statsContainer: { marginBottom: 20 },
-  statItem: { fontSize: 16, color: colors.camel, marginBottom: 5 },
-  bookItem: { flexDirection: 'row', backgroundColor: '#fff', padding: 10, borderRadius: 10, marginBottom: 10 },
+  statRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 },
+  statCategory: { fontSize: 16, fontWeight: 'bold', color: '#000' },
+  statValue: { fontSize: 16, fontWeight: 'bold', color: '#000' },
+  headerContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 5 },
+  bookIcon: { marginRight: 8 },
+  readingListHeader: { fontSize: 18, fontWeight: 'bold', color: '#000' },
+  headerSeparator: { height: 1, backgroundColor: '#000', marginVertical: 5 },
+  bookItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
   bookCover: { width: 60, height: 90, borderRadius: 5, marginRight: 10 },
   bookInfo: { flex: 1 },
-  bookTitle: { fontSize: 16, fontWeight: 'bold', color: colors.camel },
-  bookDescription: { fontSize: 14, color: colors.camel },
-  ratingBadge: { padding: 5, borderRadius: 5, alignSelf: 'flex-start', marginTop: 5 },
-  ratingText: { color: '#fff', fontWeight: 'bold' },
+  bookTitle: { fontSize: 16, fontWeight: 'bold', color: '#000' },
+  bookGenre: { fontSize: 12, color: '#666' },
+  ratingText: { fontSize: 16, fontWeight: 'bold' },
+  separator: { height: 1, backgroundColor: '#ddd', marginVertical: 5 },
 });
 
 export default Profile;

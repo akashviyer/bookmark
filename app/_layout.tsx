@@ -1,5 +1,13 @@
+import colors from "@/assets/colors";
 import { Stack } from "expo-router";
 
 export default function RootLayout() {
-  return <Stack />;
+  return <Stack 
+    screenOptions={{
+      headerTitle: "", 
+      headerStyle: {
+        backgroundColor: colors.linen, 
+      },
+    }}
+  />;
 }
