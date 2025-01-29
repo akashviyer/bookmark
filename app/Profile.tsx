@@ -5,15 +5,16 @@ import { FontAwesome } from '@expo/vector-icons';
 interface Book {
   id: string;
   title: string;
+  author: string;
   genre: string;
   coverUrl: any;
   rating: number;
 }
 
 const books: Book[] = [
-  { id: '1', title: 'Six of Crows', genre: 'Fantasy, Romance, Young Adult', coverUrl: require('../assets/placeholders/book1.png'), rating: 9.8 },
-  { id: '2', title: 'Throne of Glass', genre: 'High Fantasy, Romance', coverUrl: require('../assets/placeholders/book2.png'), rating: 7.3 },
-  { id: '3', title: 'Tomorrow and Tomorrow and Tomorrow', genre: 'Contemporary, Coming-Of-Age, Romance, Literary Fiction', coverUrl: require('../assets/placeholders/book3.png'), rating: 4.5 },
+  { id: '1', title: 'Six of Crows', author: 'Leigh Bardugo', genre: 'Fantasy, Romance, Young Adult', coverUrl: require('../assets/placeholders/book1.png'), rating: 9.8 },
+  { id: '2', title: 'Throne of Glass', author: 'Sarah J. Maas', genre: 'High Fantasy, Romance', coverUrl: require('../assets/placeholders/book2.png'), rating: 7.3 },
+  { id: '3', title: 'Tomorrow and Tomorrow and Tomorrow', author: 'Gabrielle Zevin', genre: 'Contemporary, Coming-Of-Age, Romance, Literary Fiction', coverUrl: require('../assets/placeholders/book3.png'), rating: 4.5 },
 ];
 
 const getRatingColor = (rating: number) => {
@@ -29,8 +30,8 @@ const Profile: React.FC = () => {
         <Image source={require('../assets/placeholders/bookmark_pfp.jpg')} style={styles.profilePic} />
         <View style={styles.userInfo}>
           <Text style={styles.username}>Billy Joel</Text>
-          <Text style={styles.bio}>Slow down you're doing fine!</Text>
-        </View>
+          <Text style={styles.bio}>i lik bock</Text>
+        </View> 
       </View>
 
       {/* Stats Section */}
@@ -61,8 +62,9 @@ const Profile: React.FC = () => {
             <View style={styles.bookItem}>
               <Image source={item.coverUrl} style={styles.bookCover} />
               <View style={styles.bookInfo}>
-                <Text style={styles.bookTitle}>{item.title}</Text>
-                <Text style={styles.bookGenre}>{item.genre}</Text>
+                <Text style={styles.bookTitle}>{item.title} </Text>
+                <Text style={styles.bookAuthor}>{item.author}</Text>
+                {/* <Text style={styles.bookGenre}>{item.genre}</Text> */}
               </View>
               <Text style={[styles.ratingText, { color: getRatingColor(item.rating) }]}>
                 {item.rating.toFixed(1)}
@@ -94,7 +96,8 @@ const styles = StyleSheet.create({
   bookItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
   bookCover: { width: 60, height: 90, borderRadius: 5, marginRight: 10 },
   bookInfo: { flex: 1 },
-  bookTitle: { fontSize: 16, fontWeight: 'bold', color: '#000' },
+  bookTitle: { fontSize: 16, fontWeight: 'bold', color: '#000', marginBottom: 5},
+  bookAuthor: { fontSize: 13, color: '#333' },
   bookGenre: { fontSize: 12, color: '#666' },
   ratingText: { fontSize: 16, fontWeight: 'bold' },
   separator: { height: 1, backgroundColor: '#ddd', marginVertical: 5 },
