@@ -27,7 +27,9 @@ const AddBook: React.FC = () => {
 
     setLoading(true);
     try {
-      const response = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(searchQuery)}&limit=20&fields=key,title,author_name,first_publish_year,publisher,cover_i,subject`);
+      const response = await fetch(
+        `https://openlibrary.org/search.json?q=${encodeURIComponent(searchQuery)}&limit=20&fields=key,title,author_name,first_publish_year,cover_i,subject`
+      );
       const data = await response.json();
       setBooks(data.docs || []);
     } catch (error) {
@@ -63,21 +65,30 @@ const AddBook: React.FC = () => {
         keyExtractor={(item) => item.key}
         renderItem={({ item }) => (
           <View style={styles.bookItem}>
-            {item.cover_i ? (
-              <Image
-                source={{ uri: `https://covers.openlibrary.org/b/id/${item.cover_i}-M.jpg` }}
-                style={styles.bookCover}
-              />
-            ) : (
-              <View style={styles.noCover} />
-            )}
-            <View style={styles.bookDetails}>
-              <Text style={styles.bookTitle}>{item.title}</Text>
-              <Text style={styles.bookAuthor}>{item.author_name?.join(", ")}</Text>
-              <Text style={styles.bookMeta}>Published: {item.first_publish_year || "N/A"}</Text>
-              <Text style={styles.bookMeta}>Publisher: {item.publisher?.[0] || "Unknown"}</Text>
-              <Text style={styles.bookGenre}>Genre: {item.subject?.slice(0, 3).join(", ") || "N/A"}</Text>
+            <View style={styles.bookContent}>
+              {item.cover_i ? (
+                <Image
+                  source={{ uri: `https://covers.openlibrary.org/b/id/${item.cover_i}-M.jpg` }}
+                  style={styles.bookCover}
+                />
+              ) : (
+                <View style={styles.noCover} />
+              )}
+              <View style={styles.bookDetails}>
+                <Text style={styles.bookTitle}>{item.title}</Text>
+                {item.author_name && (
+                  <Text style={styles.bookAuthor}>
+                    {item.author_name.join(", ")}
+                  </Text>
+                )}
+              </View>
             </View>
+            <Text style={styles.bookMeta}>
+              Published: {item.first_publish_year || "N/A"}
+            </Text>
+            <Text style={styles.bookGenre}>
+              Genre: {item.subject?.slice(0, 3).join(", ") || "N/A"}
+            </Text>
           </View>
         )}
       />
@@ -121,43 +132,60 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   bookItem: {
-    flexDirection: "row",
-    alignItems: "center",
+    flex: 1,
+    margin: 10,
+    backgroundColor: "white",
     padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
-    width: "90%",
+    borderRadius: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+    width: "90%", // Full width for each item, no grid layout
+    marginBottom: 20,
+  },
+  bookContent: {
+    alignItems: "center", // Center the content vertically and horizontally
+    justifyContent: "center",
+    marginBottom: 10,
   },
   bookCover: {
-    width: 50,
-    height: 75,
-    marginRight: 10,
+    width: 120,
+    height: 180,
+    marginBottom: 8,
   },
   noCover: {
-    width: 50,
-    height: 75,
+    width: 120,
+    height: 180,
     backgroundColor: "#ccc",
-    marginRight: 10,
+    marginBottom: 8,
   },
   bookDetails: {
-    flex: 1,
+    alignItems: "center", // Center the title and author below the cover
   },
   bookTitle: {
     fontSize: 16,
     fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 4,
   },
   bookAuthor: {
     fontSize: 14,
     color: "gray",
+    textAlign: "center",
   },
   bookMeta: {
     fontSize: 12,
     color: "gray",
+    marginTop: 4,
+    textAlign: "center",
   },
   bookGenre: {
     fontSize: 12,
     color: "gray",
     fontStyle: "italic",
+    textAlign: "center",
   },
 });
 
