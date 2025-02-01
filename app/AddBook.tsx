@@ -3,6 +3,7 @@ import { View, TextInput, StyleSheet, FlatList, Text, Image, ActivityIndicator }
 import { Feather } from "@expo/vector-icons";
 import colors from "@/assets/colors";
 import debounce from "lodash.debounce";
+import validGenres from "./constants/genres";
 
 type Book = {
   key: string;
@@ -24,19 +25,57 @@ const AddBook: React.FC = () => {
       setBooks([]);
       return;
     }
-
+  
     setLoading(true);
     try {
       const response = await fetch(
         `https://openlibrary.org/search.json?q=${encodeURIComponent(searchQuery)}&limit=20&fields=key,title,author_name,first_publish_year,cover_i,subject`
       );
       const data = await response.json();
-      setBooks(data.docs || []);
+  
+      const seenBooks = new Set();
+      const filteredBooks = data.docs
+        .map((book: Book) => {
+          const titleLower = book.title.toLowerCase();
+          const isBoxSet = /(box set)/i.test(titleLower);
+          const author = book.author_name ? book.author_name.join(", ").toLowerCase() : "unknown";
+          const isStudyGuide =
+            /(study guide|quicklet|student workbook|supersummary|cliffsnotes|review)/i.test(titleLower) ||
+            /(supersummary|sparknotes|cliffsnotes)/i.test(author);
+  
+          const bookKey = `${titleLower}-${author}`;
+  
+          if (book.cover_i && !isBoxSet && !isStudyGuide && !seenBooks.has(bookKey)) {
+            seenBooks.add(bookKey);
+  
+            // Convert subject genres to title case (capitalize each word)
+            const formattedSubjects =
+              book.subject?.map((subject) =>
+                subject
+                  .toLowerCase()
+                  .replace(/\b\w/g, (char) => char.toUpperCase()) // Capitalize first letter of each word
+              ) || [];
+  
+            // Filter subjects to only allowed genres
+            const genres = formattedSubjects.filter((subject) => validGenres.has(subject));
+  
+            return {
+              ...book,
+              subject: genres.length > 0 ? genres : ["N/A"],
+            };
+          }
+          return null;
+        })
+        .filter(Boolean); // Remove null values
+  
+      setBooks(filteredBooks);
     } catch (error) {
       console.error("Error fetching books:", error);
     }
     setLoading(false);
   };
+  
+  
 
   const debouncedFetchBooks = useCallback(debounce(fetchBooks, 800), []);
 
@@ -44,6 +83,18 @@ const AddBook: React.FC = () => {
     setQuery(text);
     debouncedFetchBooks(text);
   };
+
+  const renderSeparator = () => (
+    <View
+      style={{
+        backgroundColor: '#ddd',
+        height: 0.5,
+        marginHorizontal: 20
+      }}
+    />
+  );
+
+  
 
   return (
     <View style={styles.container}>
@@ -63,9 +114,11 @@ const AddBook: React.FC = () => {
       <FlatList
         data={books}
         keyExtractor={(item) => item.key}
+        ItemSeparatorComponent={renderSeparator}
+        horizontal={false}
         renderItem={({ item }) => (
           <View style={styles.bookItem}>
-            <View style={styles.bookContent}>
+            <View>
               {item.cover_i ? (
                 <Image
                   source={{ uri: `https://covers.openlibrary.org/b/id/${item.cover_i}-M.jpg` }}
@@ -74,21 +127,18 @@ const AddBook: React.FC = () => {
               ) : (
                 <View style={styles.noCover} />
               )}
-              <View style={styles.bookDetails}>
+            </View>
+            <View>
                 <Text style={styles.bookTitle}>{item.title}</Text>
                 {item.author_name && (
                   <Text style={styles.bookAuthor}>
-                    {item.author_name.join(", ")}
+                    {item.author_name[0]}
                   </Text>
                 )}
-              </View>
+                <Text style={styles.bookGenre}>
+                  {item.subject?.slice(0, 3).join(", ") || "N/A"}
+                </Text>
             </View>
-            <Text style={styles.bookMeta}>
-              Published: {item.first_publish_year || "N/A"}
-            </Text>
-            <Text style={styles.bookGenre}>
-              Genre: {item.subject?.slice(0, 3).join(", ") || "N/A"}
-            </Text>
           </View>
         )}
       />
@@ -118,6 +168,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     borderWidth: 1,
+    marginBottom: 10,
   },
   input: {
     flex: 1,
@@ -132,60 +183,47 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   bookItem: {
-    flex: 1,
-    margin: 10,
-    backgroundColor: "white",
-    padding: 10,
-    borderRadius: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-    width: "90%", // Full width for each item, no grid layout
-    marginBottom: 20,
-  },
-  bookContent: {
-    alignItems: "center", // Center the content vertically and horizontally
-    justifyContent: "center",
-    marginBottom: 10,
+    flexDirection: 'row',
+    paddingVertical: 10,
+    width: '75%',
+    paddingHorizontal: 20,
   },
   bookCover: {
-    width: 120,
-    height: 180,
-    marginBottom: 8,
+    width: 80,
+    height: 120,
+    borderRadius: 2,
+    marginRight: 15,
   },
   noCover: {
-    width: 120,
-    height: 180,
+    width: 80,
+    height: 120,
     backgroundColor: "#ccc",
-    marginBottom: 8,
+    marginRight: 15,
   },
-  bookDetails: {
-    alignItems: "center", // Center the title and author below the cover
+  textContainer: {
+    flex: 1, // Take up remaining space
+    justifyContent: 'center', // Center text vertically
   },
   bookTitle: {
     fontSize: 16,
     fontWeight: "bold",
-    textAlign: "center",
     marginBottom: 4,
+    flexWrap: "wrap", // Allow text to wrap
   },
   bookAuthor: {
     fontSize: 14,
-    color: "gray",
-    textAlign: "center",
-  },
-  bookMeta: {
-    fontSize: 12,
-    color: "gray",
-    marginTop: 4,
-    textAlign: "center",
+    flexWrap: "wrap", // Allow text to wrap
+    marginBottom: 10
   },
   bookGenre: {
     fontSize: 12,
     color: "gray",
-    fontStyle: "italic",
-    textAlign: "center",
+    alignItems: 'flex-end'
+  },
+  separator: {
+    height: 1,
+    backgroundColor: '#ddd',
+    marginVertical: 5,
   },
 });
 

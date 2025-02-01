@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   readingListHeader: { fontSize: 18, fontWeight: 'bold', color: '#000' },
   headerSeparator: { height: 1, backgroundColor: '#000', marginVertical: 5 },
   bookItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
-  bookCover: { width: 60, height: 90, borderRadius: 5, marginRight: 10 },
+  bookCover: { width: 60, height: 90, borderRadius: 2, marginRight: 10 },
   bookInfo: { flex: 1 },
   bookTitle: { fontSize: 16, fontWeight: 'bold', color: '#000', marginBottom: 5},
   bookAuthor: { fontSize: 13, color: '#333' },
