@@ -1,7 +1,8 @@
 import React, { useState, useCallback } from "react";
-import { View, TextInput, StyleSheet, FlatList, Text, Image, ActivityIndicator } from "react-native";
+import { View, TextInput, StyleSheet, FlatList, Text, Image, ActivityIndicator, TouchableOpacity } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import colors from "@/assets/colors";
+import { useRouter } from "expo-router";
 import debounce from "lodash.debounce";
 import validGenres from "./constants/genres";
 
@@ -16,6 +17,7 @@ type Book = {
 };
 
 const AddBook: React.FC = () => {
+  const router = useRouter(); // For navigation
   const [query, setQuery] = useState<string>("");
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -25,14 +27,14 @@ const AddBook: React.FC = () => {
       setBooks([]);
       return;
     }
-  
+
     setLoading(true);
     try {
       const response = await fetch(
         `https://openlibrary.org/search.json?q=${encodeURIComponent(searchQuery)}&limit=20&fields=key,title,author_name,first_publish_year,cover_i,subject`
       );
       const data = await response.json();
-  
+
       const seenBooks = new Set();
       const filteredBooks = data.docs
         .map((book: Book) => {
@@ -42,23 +44,21 @@ const AddBook: React.FC = () => {
           const isStudyGuide =
             /(study guide|quicklet|student workbook|supersummary|cliffsnotes|review)/i.test(titleLower) ||
             /(supersummary|sparknotes|cliffsnotes)/i.test(author);
-  
+
           const bookKey = `${titleLower}-${author}`;
-  
+
           if (book.cover_i && !isBoxSet && !isStudyGuide && !seenBooks.has(bookKey)) {
             seenBooks.add(bookKey);
-  
-            // Convert subject genres to title case (capitalize each word)
+
             const formattedSubjects =
               book.subject?.map((subject) =>
                 subject
                   .toLowerCase()
-                  .replace(/\b\w/g, (char) => char.toUpperCase()) // Capitalize first letter of each word
+                  .replace(/\b\w/g, (char) => char.toUpperCase())
               ) || [];
-  
-            // Filter subjects to only allowed genres
+
             const genres = formattedSubjects.filter((subject) => validGenres.has(subject));
-  
+
             return {
               ...book,
               subject: genres.length > 0 ? genres : ["N/A"],
@@ -66,22 +66,35 @@ const AddBook: React.FC = () => {
           }
           return null;
         })
-        .filter(Boolean); // Remove null values
-  
+        .filter(Boolean);
+
       setBooks(filteredBooks);
     } catch (error) {
       console.error("Error fetching books:", error);
     }
     setLoading(false);
   };
-  
-  
 
   const debouncedFetchBooks = useCallback(debounce(fetchBooks, 800), []);
 
   const handleSearch = (text: string) => {
     setQuery(text);
     debouncedFetchBooks(text);
+  };
+
+  const handleBookPress = (book: Book) => {
+    router.push({
+      pathname: "/books/[id]",
+      params: {
+        id: book.key,
+        title: book.title,
+        author: book.author_name?.join(", ") || "Unknown",
+        year: book.first_publish_year || "N/A",
+        publisher: book.publisher?.join(", ") || "N/A",
+        cover: book.cover_i ? `https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg` : null,
+        subject: book.subject?.join(", ") || "N/A",
+      },
+    });
   };
 
   const renderSeparator = () => (
@@ -93,8 +106,6 @@ const AddBook: React.FC = () => {
       }}
     />
   );
-
-  
 
   return (
     <View style={styles.container}>
@@ -108,43 +119,34 @@ const AddBook: React.FC = () => {
           onChangeText={handleSearch}
         />
       </View>
-      
+
       {loading && <ActivityIndicator size="large" color={colors.camel} style={styles.loader} />}
-      
+
       <FlatList
         data={books}
         keyExtractor={(item) => item.key}
         ItemSeparatorComponent={renderSeparator}
-        horizontal={false}
         renderItem={({ item }) => (
-          <View style={styles.bookItem}>
-            <View>
+          <TouchableOpacity onPress={() => handleBookPress(item)}>
+            <View style={styles.bookItem}>
               {item.cover_i ? (
-                <Image
-                  source={{ uri: `https://covers.openlibrary.org/b/id/${item.cover_i}-M.jpg` }}
-                  style={styles.bookCover}
-                />
+                <Image source={{ uri: `https://covers.openlibrary.org/b/id/${item.cover_i}-M.jpg` }} style={styles.bookCover} />
               ) : (
                 <View style={styles.noCover} />
               )}
-            </View>
-            <View>
+              <View>
                 <Text style={styles.bookTitle}>{item.title}</Text>
-                {item.author_name && (
-                  <Text style={styles.bookAuthor}>
-                    {item.author_name[0]}
-                  </Text>
-                )}
-                <Text style={styles.bookGenre}>
-                  {item.subject?.slice(0, 3).join(", ") || "N/A"}
-                </Text>
+                {item.author_name && <Text style={styles.bookAuthor}>{item.author_name[0]}</Text>}
+                <Text style={styles.bookGenre}>{item.subject?.slice(0, 3).join(", ") || "N/A"}</Text>
+              </View>
             </View>
-          </View>
+          </TouchableOpacity>
         )}
       />
     </View>
   );
 };
+
 
 const styles = StyleSheet.create({
   container: {
