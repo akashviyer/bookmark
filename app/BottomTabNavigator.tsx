@@ -27,14 +27,15 @@ const BottomTabNavigator = () => {
           headerShown: false,
           tabBarStyle: styles.tabBar,
           tabBarShowLabel: false,
+          tabBarItemStyle: styles.tabBarItem, // This ensures vertical centering
         }}
         screenListeners={{
           state: (e) => {
             const index = e.data.state.index;
             translateX.value = withSpring(index * barWidth, {
-              damping: 8, // Controls how much the motion slows down
-              stiffness: 150, // Controls how bouncy the effect is
-              mass: 0.2, // Adjusts how "heavy" the movement feels
+              damping: 8,
+              stiffness: 150,
+              mass: 0.2,
             });
           },
         }}
@@ -46,7 +47,7 @@ const BottomTabNavigator = () => {
             tabBarIcon: ({ size }) => (
               <Image
                 source={require("../assets/icons/bookshelf.png")}
-                style={{ width: size, height: size }}
+                style={[styles.icon, { width: size, height: size }]}
               />
             ),
           }}
@@ -58,7 +59,7 @@ const BottomTabNavigator = () => {
             tabBarIcon: ({ size }) => (
               <Image
                 source={require("../assets/icons/add-book.png")}
-                style={{ width: size, height: size }}
+                style={[styles.icon, { width: size, height: size } ]}
               />
             ),
           }}
@@ -70,7 +71,7 @@ const BottomTabNavigator = () => {
             tabBarIcon: ({ size }) => (
               <Image
                 source={require("../assets/icons/profile.png")}
-                style={{ width: size, height: size }}
+                style={[styles.icon, { width: size, height: size }]}
               />
             ),
           }}
@@ -93,14 +94,24 @@ const BottomTabNavigator = () => {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: "#fcfaf2",
-    height: 80,
+    backgroundColor: colors.offwhite,
+    height: 70, // Reduced height for better icon placement
+    position: "absolute",
+  },
+  tabBarItem: {
+    justifyContent: "center", // Ensures vertical centering
+    alignItems: "center",
+    height: "100%", // Takes full height of tab bar
+    top: 13,
+  },
+  icon: {
+    resizeMode: "contain", // Ensures proper scaling
   },
   indicator: {
     position: "absolute",
-    bottom: 80, // Aligns the bar above the tab bar (adjust height as needed)
+    bottom: 70, // Adjusted to match new tab bar height
     height: 4,
-    backgroundColor: colors.sand, // Color from your palette
+    backgroundColor: colors.sage,
     borderRadius: 2,
   },
 });

@@ -151,7 +151,7 @@ const AddBook: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.linen,
+    backgroundColor: colors.offwhite,
     alignItems: "center",
     justifyContent: "flex-start",
     paddingTop: 20,
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "white",
+    backgroundColor: colors.offwhite,
     borderRadius: 10,
     paddingHorizontal: 10,
     width: "90%",

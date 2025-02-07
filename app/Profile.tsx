@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Image, FlatList, StyleSheet } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
+import colors from "@/assets/colors";
 
 interface Book {
   id: string;
@@ -79,7 +80,7 @@ const Profile: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', padding: 20 },
+  container: { flex: 1, backgroundColor: colors.offwhite, padding: 20 },
   profileContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
   profilePic: { width: 80, height: 80, borderRadius: 40, marginRight: 15 },
   userInfo: { flex: 1 },
