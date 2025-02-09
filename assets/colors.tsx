@@ -4,6 +4,9 @@ const colors = {
     linen: "#FAF9F6",       // Off-white
     sand: "#D9CCB9",        // Light beige
     camel: "#9C7E59",       // Warm brown
+    coffee: "#6F4E37",      // Coffee brown
+    oxblood: "#4A0404",     // Dark red
+    bm_white: '#F8F6F2'    // Soft off-white
   };
   
   export default colors;

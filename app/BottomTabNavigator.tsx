@@ -1,27 +1,30 @@
-import React from "react";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { NavigationContainer } from "@react-navigation/native";
-import { Image, View, StyleSheet, Dimensions } from "react-native";
-import Animated, { useSharedValue, useAnimatedStyle, withSpring } from "react-native-reanimated";
-import AddBook from "./AddBook";
-import Profile from "./Profile";
-// import ReadingList from "./ReadingList"
-import colors from "@/assets/colors";
+import React from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Image, Dimensions, StyleSheet } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+} from 'react-native-reanimated';
+
+import AddBook from './AddBook';
+import Profile from './Profile';
+import colors from '@/assets/colors';
 
 const ReadingListScreen = () => <AddBook />;
 const AddBookScreen = () => <AddBook />;
 const ProfileScreen = () => <Profile />;
 
 const Tab = createBottomTabNavigator();
-const { width } = Dimensions.get("window");
+const { width } = Dimensions.get('window');
 
-const BottomTabNavigator = () => {
-  const tabCount = 3; // Number of tabs
-  const barWidth = width / tabCount; // Width of each tab
-  const translateX = useSharedValue(0); // Shared value for the sliding bar position
+export default function BottomTabNavigator() {
+  const tabCount = 3;
+  const barWidth = width / tabCount;
+  const translateX = useSharedValue(0);
 
   return (
-    <NavigationContainer>
+    <>
       <Tab.Navigator
         screenOptions={{
           headerShown: false,
@@ -32,9 +35,9 @@ const BottomTabNavigator = () => {
           state: (e) => {
             const index = e.data.state.index;
             translateX.value = withSpring(index * barWidth, {
-              damping: 8, // Controls how much the motion slows down
-              stiffness: 150, // Controls how bouncy the effect is
-              mass: 0.2, // Adjusts how "heavy" the movement feels
+              damping: 8,
+              stiffness: 150,
+              mass: 0.2,
             });
           },
         }}
@@ -45,7 +48,7 @@ const BottomTabNavigator = () => {
           options={{
             tabBarIcon: ({ size }) => (
               <Image
-                source={require("../assets/icons/bookshelf.png")}
+                source={require('../assets/icons/bookshelf.png')}
                 style={{ width: size, height: size }}
               />
             ),
@@ -57,7 +60,7 @@ const BottomTabNavigator = () => {
           options={{
             tabBarIcon: ({ size }) => (
               <Image
-                source={require("../assets/icons/add-book.png")}
+                source={require('../assets/icons/add-book.png')}
                 style={{ width: size, height: size }}
               />
             ),
@@ -69,7 +72,7 @@ const BottomTabNavigator = () => {
           options={{
             tabBarIcon: ({ size }) => (
               <Image
-                source={require("../assets/icons/profile.png")}
+                source={require('../assets/icons/profile.png')}
                 style={{ width: size, height: size }}
               />
             ),
@@ -87,22 +90,20 @@ const BottomTabNavigator = () => {
           })),
         ]}
       />
-    </NavigationContainer>
+    </>
   );
-};
+}
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: "#fcfaf2",
+    backgroundColor: '#fcfaf2',
     height: 80,
   },
   indicator: {
-    position: "absolute",
-    bottom: 80, // Aligns the bar above the tab bar (adjust height as needed)
+    position: 'absolute',
+    bottom: 80, // position above the tab bar
     height: 4,
-    backgroundColor: colors.sand, // Color from your palette
+    backgroundColor: colors.sand,
     borderRadius: 2,
   },
 });
-
-export default BottomTabNavigator;

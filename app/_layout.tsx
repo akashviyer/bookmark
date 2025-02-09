@@ -4,10 +4,11 @@ import { Stack } from "expo-router";
 export default function RootLayout() {
   return <Stack 
     screenOptions={{
-      headerTitle: "", 
-      headerStyle: {
-        backgroundColor: colors.linen, 
-      },
+      headerShown: false,
+      // headerTitle: "", 
+      // headerStyle: {
+      //   backgroundColor: colors.linen, 
+      // },
     }}
   />;
 }

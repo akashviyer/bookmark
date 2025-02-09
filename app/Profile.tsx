@@ -1,6 +1,7 @@
-import React from 'react';
-import { View, Text, Image, FlatList, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, Image, FlatList, StyleSheet, Button } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
+import { useAuth } from './AuthProvider'; // Make sure the path is correct
 
 interface Book {
   id: string;
@@ -23,15 +24,29 @@ const getRatingColor = (rating: number) => {
 };
 
 const Profile: React.FC = () => {
+  const { signOut } = useAuth(); // ✅ Now correctly called inside the component
+  const [errorText, setErrorText] = useState('');
+
+  const handleSignOut = async () => {
+    setErrorText('');
+    const { error } = await signOut();
+    if (error) {
+      setErrorText(error.message);
+    }
+  };
+
   return (
     <View style={styles.container}>
+      <Button title="Sign Out" onPress={handleSignOut} />
+      {errorText ? <Text style={styles.error}>{errorText}</Text> : null}
+
       {/* Profile Info */}
       <View style={styles.profileContainer}>
         <Image source={require('../assets/placeholders/bookmark_pfp.jpg')} style={styles.profilePic} />
         <View style={styles.userInfo}>
           <Text style={styles.username}>Billy Joel</Text>
           <Text style={styles.bio}>i lik bock</Text>
-        </View> 
+        </View>
       </View>
 
       {/* Stats Section */}
@@ -64,7 +79,6 @@ const Profile: React.FC = () => {
               <View style={styles.bookInfo}>
                 <Text style={styles.bookTitle}>{item.title} </Text>
                 <Text style={styles.bookAuthor}>{item.author}</Text>
-                {/* <Text style={styles.bookGenre}>{item.genre}</Text> */}
               </View>
               <Text style={[styles.ratingText, { color: getRatingColor(item.rating) }]}>
                 {item.rating.toFixed(1)}
@@ -79,7 +93,8 @@ const Profile: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', padding: 20 },
+  container: { flex: 1, backgroundColor: '#fff', padding: 20, paddingTop: 40},
+  error: { color: 'red', marginBottom: 8, fontSize: 14 },
   profileContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
   profilePic: { width: 80, height: 80, borderRadius: 40, marginRight: 15 },
   userInfo: { flex: 1 },
@@ -96,7 +111,7 @@ const styles = StyleSheet.create({
   bookItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
   bookCover: { width: 60, height: 90, borderRadius: 2, marginRight: 10 },
   bookInfo: { flex: 1 },
-  bookTitle: { fontSize: 16, fontWeight: 'bold', color: '#000', marginBottom: 5},
+  bookTitle: { fontSize: 16, fontWeight: 'bold', color: '#000', marginBottom: 5 },
   bookAuthor: { fontSize: 13, color: '#333' },
   bookGenre: { fontSize: 12, color: '#666' },
   ratingText: { fontSize: 16, fontWeight: 'bold' },
