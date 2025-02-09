@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Image, FlatList, StyleSheet, Button } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useAuth } from './AuthProvider'; // Make sure the path is correct
+import colors from "@/assets/colors";
 
 interface Book {
   id: string;
