@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.offwhite,
     alignItems: "center",
     justifyContent: "flex-start",
-    paddingTop: 20,
+    paddingTop: 80,
     width: "100%",
   },
   searchContainer: {

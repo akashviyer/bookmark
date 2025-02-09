@@ -1,27 +1,30 @@
-import React from "react";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { NavigationContainer } from "@react-navigation/native";
-import { Image, View, StyleSheet, Dimensions } from "react-native";
-import Animated, { useSharedValue, useAnimatedStyle, withSpring } from "react-native-reanimated";
-import AddBook from "./AddBook";
-import Profile from "./Profile";
-// import ReadingList from "./ReadingList"
-import colors from "@/assets/colors";
+import React from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Image, Dimensions, StyleSheet } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+} from 'react-native-reanimated';
+
+import AddBook from './AddBook';
+import Profile from './Profile';
+import colors from '@/assets/colors';
 
 const ReadingListScreen = () => <AddBook />;
 const AddBookScreen = () => <AddBook />;
 const ProfileScreen = () => <Profile />;
 
 const Tab = createBottomTabNavigator();
-const { width } = Dimensions.get("window");
+const { width } = Dimensions.get('window');
 
-const BottomTabNavigator = () => {
-  const tabCount = 3; // Number of tabs
-  const barWidth = width / tabCount; // Width of each tab
-  const translateX = useSharedValue(0); // Shared value for the sliding bar position
+export default function BottomTabNavigator() {
+  const tabCount = 3;
+  const barWidth = width / tabCount;
+  const translateX = useSharedValue(0);
 
   return (
-    <NavigationContainer>
+    <>
       <Tab.Navigator
         screenOptions={{
           headerShown: false,
@@ -88,9 +91,9 @@ const BottomTabNavigator = () => {
           })),
         ]}
       />
-    </NavigationContainer>
+    </>
   );
-};
+}
 
 const styles = StyleSheet.create({
   tabBar: {
@@ -115,5 +118,3 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
 });
-
-export default BottomTabNavigator;
