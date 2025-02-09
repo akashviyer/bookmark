@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, Image, FlatList, StyleSheet, Button } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import { useAuth } from './AuthProvider'; // Make sure the path is correct
-import colors from "@/assets/colors";
+import { useAuth } from '../AuthProvider';
+import colors from '../assets/colors';
 
 interface Book {
   id: string;
@@ -45,15 +45,15 @@ const Profile: React.FC = () => {
       <View style={styles.profileContainer}>
         <Image source={require('../assets/placeholders/bookmark_pfp.jpg')} style={styles.profilePic} />
         <View style={styles.userInfo}>
-          <Text style={styles.username}>Billy Joel</Text>
-          <Text style={styles.bio}>i lik bock</Text>
+          <Text style={styles.username}>billybob</Text>
+          <Text style={styles.bio}>yay reading!</Text>
         </View>
       </View>
 
       {/* Stats Section */}
       <View style={styles.statsContainer}>
         <View style={styles.statRow}>
-          <Text style={styles.statCategory}>Genres</Text>
+          <Text style={styles.statCategory}>Top Genres</Text>
           <Text style={styles.statValue}>Fiction, Sci-Fi, Mystery</Text>
         </View>
         <View style={styles.statRow}>
@@ -94,7 +94,7 @@ const Profile: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', padding: 20, paddingTop: 40},
+  container: { flex: 1, backgroundColor: colors.bm_white, padding: 20, paddingTop: 60},
   error: { color: 'red', marginBottom: 8, fontSize: 14 },
   profileContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
   profilePic: { width: 80, height: 80, borderRadius: 40, marginRight: 15 },

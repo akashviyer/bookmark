@@ -3,7 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'reac
 import { useAuth } from '../AuthProvider';
 import { useNavigation } from '@react-navigation/native';
 import { supabase } from '@/supabase'; // Ensure Supabase is correctly imported
-import colors from '@/assets/colors';
+import colors from '@/app/assets/colors';
 
 export default function LoginScreen() {
   const { signIn } = useAuth();

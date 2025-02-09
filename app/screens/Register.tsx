@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { useAuth } from '../AuthProvider';
 import { useNavigation } from '@react-navigation/native';
-import colors from '@/assets/colors';
+import colors from '@/app/assets/colors';
 
 export default function RegisterScreen() {
   const { signUp } = useAuth();
