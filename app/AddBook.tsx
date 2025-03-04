@@ -14,6 +14,7 @@ type Book = {
   first_publish_year?: number;
   publisher?: string[];
   subject?: string[];
+  isbn?: string;
 };
 
 const AddBook: React.FC = () => {
@@ -27,14 +28,15 @@ const AddBook: React.FC = () => {
       setBooks([]);
       return;
     }
-
+  
     setLoading(true);
     try {
       const response = await fetch(
-        `https://openlibrary.org/search.json?q=${encodeURIComponent(searchQuery)}&limit=20&fields=key,title,author_name,first_publish_year,cover_i,subject`
+        `https://openlibrary.org/search.json?q=${encodeURIComponent(searchQuery)}&limit=20&fields=key,title,author_name,first_publish_year,cover_i,subject,isbn`
       );
       const data = await response.json();
-
+  
+      // Using a Set to track seen books to avoid duplicates
       const seenBooks = new Set();
       const filteredBooks = data.docs
         .map((book: Book) => {
@@ -44,36 +46,38 @@ const AddBook: React.FC = () => {
           const isStudyGuide =
             /(study guide|quicklet|student workbook|supersummary|cliffsnotes|review)/i.test(titleLower) ||
             /(supersummary|sparknotes|cliffsnotes)/i.test(author);
-
+  
           const bookKey = `${titleLower}-${author}`;
-
+  
           if (book.cover_i && !isBoxSet && !isStudyGuide && !seenBooks.has(bookKey)) {
             seenBooks.add(bookKey);
-
+  
             const formattedSubjects =
               book.subject?.map((subject) =>
                 subject
                   .toLowerCase()
                   .replace(/\b\w/g, (char) => char.toUpperCase())
               ) || [];
-
+  
             const genres = formattedSubjects.filter((subject) => validGenres.has(subject));
-
+  
             return {
               ...book,
               subject: genres.length > 0 ? genres : ["N/A"],
+              isbn: book.isbn?.[0] || null, // Get the first available ISBN
             };
           }
           return null;
         })
         .filter(Boolean);
-
+  
       setBooks(filteredBooks);
     } catch (error) {
       console.error("Error fetching books:", error);
     }
     setLoading(false);
   };
+  
 
   const debouncedFetchBooks = useCallback(debounce(fetchBooks, 800), []);
 
@@ -93,6 +97,7 @@ const AddBook: React.FC = () => {
         publisher: book.publisher?.join(", ") || "N/A",
         cover: book.cover_i ? `https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg` : null,
         subject: book.subject?.join(", ") || "N/A",
+        isbn: book.isbn || null,
       },
     });
   };

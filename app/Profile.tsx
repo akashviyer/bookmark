@@ -1,33 +1,43 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, Image, FlatList, StyleSheet, Button } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import { useAuth } from './AuthProvider'; // Make sure the path is correct
-import colors from "@/assets/colors";
+import { useAuth } from './AuthProvider'; // or wherever your hook is located
+import { supabase } from '../lib/supabase'; // adjust path to your Supabase client
+import colors from '@/assets/colors'; // if you're using it
 
-interface Book {
-  id: string;
-  title: string;
-  author: string;
-  genre: string;
-  coverUrl: any;
-  rating: number;
-}
-
-const books: Book[] = [
-  { id: '1', title: 'Six of Crows', author: 'Leigh Bardugo', genre: 'Fantasy, Romance, Young Adult', coverUrl: require('../assets/placeholders/book1.png'), rating: 9.8 },
-  { id: '2', title: 'Throne of Glass', author: 'Sarah J. Maas', genre: 'High Fantasy, Romance', coverUrl: require('../assets/placeholders/book2.png'), rating: 7.3 },
-  { id: '3', title: 'Tomorrow and Tomorrow and Tomorrow', author: 'Gabrielle Zevin', genre: 'Contemporary, Coming-Of-Age, Romance, Literary Fiction', coverUrl: require('../assets/placeholders/book3.png'), rating: 4.5 },
-];
-
-const getRatingColor = (rating: number) => {
-  const hue = ((rating - 1) / 9) * 120;
+// For color-coding the user score (or rating)
+const getRatingColor = (score: number) => {
+  // Example: scale from 1–10 mapped to hue range [0..120]
+  const hue = ((score - 1) / 9) * 120;
   return `hsl(${hue}, 70%, 50%)`;
 };
 
-const Profile: React.FC = () => {
-  const { signOut } = useAuth(); // ✅ Now correctly called inside the component
-  const [errorText, setErrorText] = useState('');
+// Represents the `books` table structure
+interface Book {
+  isbn: string;
+  title: string;
+  genres: string[]; 
+  cover_url: string;
+  author: string;
+  publisher: string;
+  year: number;
+  cover_bucket_filepath: string;
+}
 
+// Represents a row in `user_books` joined with its `books` record
+interface UserBookRow {
+  isbn: string;     // from user_books
+  score: number;    // from user_books
+  books: Book;      // joined book row
+}
+
+const Profile: React.FC = () => {
+  const { user, signOut } = useAuth();
+  const [errorText, setErrorText] = useState('');
+  const [userBooks, setUserBooks] = useState<UserBookRow[]>([]);
+  const username = user?.user_metadata.display_name ?? 'Unknown User';
+
+  // Handle sign out
   const handleSignOut = async () => {
     setErrorText('');
     const { error } = await signOut();
@@ -36,21 +46,93 @@ const Profile: React.FC = () => {
     }
   };
 
+  // Fetch user's bio from supabase and store it in variable bio
+  const [bio, setBio] = useState('');
+  useEffect(() => {
+    if (!user) return;
+
+    const fetchBio = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('users')
+          .select('bio')
+          .eq('id', user.id)
+          .single();
+
+        if (error) throw error;
+        if (!data) return;
+
+        setBio(data.bio);
+      } catch (err: any) {
+        setErrorText(err.message);
+      }
+    };
+
+    fetchBio();
+  }, [user]);
+
+  // Fetch user's marked books from Supabase
+  useEffect(() => {
+    if (!user) return;
+
+    const fetchUserBooks = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('user_books')
+          /**
+           * select columns from user_books plus the joined
+           * columns from books (aliased as 'books').
+           */
+          .select(`
+            isbn,
+            score,
+            books (
+              isbn,
+              title,
+              genres,
+              cover_url,
+              author,
+              publisher,
+              year,
+              cover_bucket_filepath
+            )
+          `)
+          .eq('user_id', user.id)
+          .order('score', { ascending: false });
+
+        if (error) throw error;
+        if (!data) return;
+
+        // data is an array of `UserBookRow` objects with nested 'books'
+        setUserBooks(data as unknown as UserBookRow[]);
+      } catch (err: any) {
+        setErrorText(err.message);
+      }
+    };
+
+    fetchUserBooks();
+  }, [user]);
+
   return (
     <View style={styles.container}>
+      <View style={styles.signOutButton}>
       <Button title="Sign Out" onPress={handleSignOut} />
+      </View>
       {errorText ? <Text style={styles.error}>{errorText}</Text> : null}
 
       {/* Profile Info */}
       <View style={styles.profileContainer}>
-        <Image source={require('../assets/placeholders/bookmark_pfp.jpg')} style={styles.profilePic} />
+        <Image
+          source={require('../assets/placeholders/bookmark_pfp.jpg')}
+          style={styles.profilePic}
+        />
         <View style={styles.userInfo}>
-          <Text style={styles.username}>Billy Joel</Text>
-          <Text style={styles.bio}>i lik bock</Text>
+          <Text style={styles.username}>{username}</Text>
+          <Text style={styles.bio}>{bio}</Text>
         </View>
       </View>
 
-      {/* Stats Section */}
+      {/* Stats Section (placeholder data for now) */}
       <View style={styles.statsContainer}>
         <View style={styles.statRow}>
           <Text style={styles.statCategory}>Genres</Text>
@@ -58,7 +140,8 @@ const Profile: React.FC = () => {
         </View>
         <View style={styles.statRow}>
           <Text style={styles.statCategory}>Books Read</Text>
-          <Text style={styles.statValue}>34</Text>
+          Make the statValue for books read equal to the length of the userBooks array
+          <Text style={styles.statValue}>{userBooks.length}</Text>
         </View>
       </View>
 
@@ -71,30 +154,38 @@ const Profile: React.FC = () => {
 
       {/* Book List */}
       <FlatList
-        data={books}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View>
-            <View style={styles.bookItem}>
-              <Image source={item.coverUrl} style={styles.bookCover} />
-              <View style={styles.bookInfo}>
-                <Text style={styles.bookTitle}>{item.title} </Text>
-                <Text style={styles.bookAuthor}>{item.author}</Text>
+        data={userBooks}
+        keyExtractor={(item) => item.isbn}
+        renderItem={({ item }) => {
+          const book = item.books;
+          return (
+            <View>
+              <View style={styles.bookItem}>
+                <Image
+                  source={{ uri: book.cover_url }}
+                  style={styles.bookCover}
+                />
+                <View style={styles.bookInfo}>
+                  <Text style={styles.bookTitle}>{book.title}</Text>
+                  <Text style={styles.bookAuthor}>{book.author}</Text>
+                </View>
+
+                <Text style={[styles.ratingText, { color: getRatingColor(item.score) }]}>
+                  {item.score.toFixed(1)}
+                </Text>
               </View>
-              <Text style={[styles.ratingText, { color: getRatingColor(item.rating) }]}>
-                {item.rating.toFixed(1)}
-              </Text>
+              <View style={styles.separator} />
             </View>
-            <View style={styles.separator} />
-          </View>
-        )}
+          );
+        }}
       />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', padding: 20, paddingTop: 40},
+  container: { flex: 1, backgroundColor: '#fff', padding: 20, paddingTop: 90 },
+  signOutButton: { position: 'absolute', top: 40, right: 20 },
   error: { color: 'red', marginBottom: 8, fontSize: 14 },
   profileContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
   profilePic: { width: 80, height: 80, borderRadius: 40, marginRight: 15 },
@@ -114,7 +205,6 @@ const styles = StyleSheet.create({
   bookInfo: { flex: 1 },
   bookTitle: { fontSize: 16, fontWeight: 'bold', color: '#000', marginBottom: 5 },
   bookAuthor: { fontSize: 13, color: '#333' },
-  bookGenre: { fontSize: 12, color: '#666' },
   ratingText: { fontSize: 16, fontWeight: 'bold' },
   separator: { height: 1, backgroundColor: '#ddd', marginVertical: 5 },
 });

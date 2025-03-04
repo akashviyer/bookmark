@@ -1,33 +1,132 @@
 import { useLocalSearchParams } from "expo-router";
-import { View, Text, Image, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, Image, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from "react-native";
 import { useState } from "react";
 import { Bookmark, BookPlus } from "lucide-react-native";
+import { supabase } from "@/lib/supabase";
+import md5 from "md5";
+import { useRouter } from "expo-router";
+import { ArrowLeft } from "lucide-react-native";
+
 
 export default function BookDetails() {
-  const { title, author, year, publisher, cover, subject } = useLocalSearchParams();
+  const { title, author, year, publisher, cover, subject, isbn } = useLocalSearchParams();
   const [isBookmarked, setIsBookmarked] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
-  const coverUri = Array.isArray(cover) ? cover[0] : cover;
+  const addBookToBookshelf = async () => {
+    setLoading(true);
+    console.log("Starting addBookToBookshelf...");
+  
+    try {
+      let coverBucketFilepath = null;
+  
+      if (typeof cover === 'string' && cover.startsWith('http')) {
+        const fileExt = cover.split(".").pop();
+        const hashedFilename = md5(cover);
+        const fileName = `${hashedFilename}.${fileExt}`;
+        coverBucketFilepath = `public/covers/${fileName}`;
+      }
+  
+      if (!coverBucketFilepath) {
+        throw new Error("coverBucketFilepath is null! Check filename generation.");
+      }
+  
+      console.log("coverBucketFilepath generated:", coverBucketFilepath);
+  
+      // // Fetch the image safely
+      // if (typeof cover !== 'string') {
+      //   throw new Error("Cover URL is not a valid string.");
+      // }
+  
+      // console.log("Fetching image from:", cover);
+      // const response = await fetch(cover);
+      // if (!response.ok) throw new Error("Failed to fetch cover image.");
+      // const blob = await response.blob();
+      // console.log("Image fetched successfully.");
+  
+      // // Check if file exists before uploading
+      // console.log("Checking if file already exists...");
+      // const { data: fileExists, error: checkError } = await supabase.storage
+      //   .from("covers")
+      //   .list('', { search: coverBucketFilepath });
+  
+      // if (checkError) {
+      //   console.error("Error checking file existence:", checkError);
+      //   throw new Error("Error checking file existence.");
+      // }
+  
+      // console.log("File exists check result:", fileExists);
+      
+      // try {
+      //   console.log("Uploading file:", coverBucketFilepath);
+      
+      //   const { data: uploadData, error: uploadError } = await supabase.storage
+      //     .from("covers")
+      //     .upload(coverBucketFilepath, blob, { contentType: blob.type || "image/jpeg" });
+      
+      //   console.log("Upload response:", { uploadData, uploadError });
+      
+      //   if (uploadError) {
+      //     console.error("Upload error:", uploadError);
+      //     throw new Error(`Upload failed: ${uploadError.message}`);
+      //   }
+      
+      //   console.log("Upload successful:", uploadData);
+      // } catch (uploadErr) {
+      //   console.error("Unexpected upload error:", uploadErr);
+      // }
+      
+      // Add book to the database
+      console.log("Calling add_book RPC...");
+      const { data, error } = await supabase.rpc("add_book", {
+        book_title: title,
+        book_author: author,
+        book_year: year,
+        book_publisher: publisher,
+        book_cover_url: cover,
+        book_cover_bucket_filepath: coverBucketFilepath,
+        book_genres: typeof subject === 'string' ? subject.split(",").map((g) => g.trim()) : [],
+        book_isbn: isbn ?? null,
+      });
+  
+      if (error) {
+        console.error("Supabase RPC Error:", error.message);
+        throw new Error("Error adding book to bookshelf.");
+      }
+  
+      console.log("Book added successfully to database.");
+      Alert.alert("Success", `Book added successfully to database!`);
+    } catch (error) {
+      console.error("Error in addBookToBookshelf:", error);
+      Alert.alert("Error", (error as Error).message);
+    } finally {
+      console.log("Finished addBookToBookshelf.");
+      setLoading(false);
+    }
+  };
+    
+   
 
   return (
     <View style={styles.container}>
+      <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+        <ArrowLeft size={24} color="black" />
+      </TouchableOpacity>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {cover ? <Image source={{ uri: coverUri }} style={styles.bookCover} /> : <View style={styles.noCover} />}
+        {typeof cover === "string" ? <Image source={{ uri: cover }} style={styles.bookCover} /> : <View style={styles.noCover} />}
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.author}>{author}</Text>
         <Text>Published: {year}</Text>
         <Text>Publisher: {publisher}</Text>
         <Text>Genres: {subject}</Text>
-
-        {/* Buttons Row */}
+  
         <View style={styles.buttonsContainer}>
-          {/* Add to Bookshelf Button */}
-          <TouchableOpacity style={styles.button}>
-            <BookPlus size={22} color="white" />
+          <TouchableOpacity style={styles.button} onPress={addBookToBookshelf} disabled={loading}>
+            {loading ? <ActivityIndicator color="white" /> : <BookPlus size={22} color="white" />}
             <Text style={styles.buttonText}>Add to Bookshelf</Text>
           </TouchableOpacity>
-
-          {/* To Be Read Button */}
+  
           <TouchableOpacity
             style={[styles.button, isBookmarked ? styles.bookmarkedButton : {}]}
             onPress={() => setIsBookmarked(!isBookmarked)}
@@ -38,13 +137,13 @@ export default function BookDetails() {
         </View>
       </ScrollView>
     </View>
-  );
+  );  
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f9f5eb" },
-  scrollContent: { padding: 20, alignItems: "center" },
-  bookCover: { width: 150, height: 220, marginBottom: 20 },
+  container: { flex: 1, backgroundColor: "#f9f5eb", paddingTop: 70 },
+  scrollContent: { padding: 20, alignItems: "center", paddingTop: 50 },
+  bookCover: { width: 165, height: 250, marginBottom: 20 },
   noCover: { width: 150, height: 220, backgroundColor: "#ccc", marginBottom: 20 },
   title: { fontSize: 22, fontWeight: "bold", textAlign: "center", marginBottom: 10 },
   author: { fontSize: 18, fontStyle: "italic", textAlign: "center", marginBottom: 10 },
@@ -77,5 +176,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: "white",
     fontWeight: "bold",
+  },
+  backButton: {
+    position: "absolute",
+    top: 50, // Adjust for safe area
+    left: 20,
+    zIndex: 10, // Ensure it appears above content
+    padding: 10,
   },
 });

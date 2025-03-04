@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { useAuth } from '../AuthProvider';
 import { useNavigation } from '@react-navigation/native';
+import { supabase } from "@/lib/supabase";
 import colors from '@/assets/colors';
 
 export default function RegisterScreen() {
@@ -18,14 +19,39 @@ export default function RegisterScreen() {
     setErrorText('');
 
     if (password !== confirmPassword) {
-      setErrorText("Passwords do not match");
+      setErrorText('Passwords do not match');
       return;
     }
 
-    const { error } = await signUp(email, password);
-    if (error) {
-      setErrorText(error.message);
+    // 1) Check if username is already taken
+    const { data: existingUser, error: existingError } = await supabase
+      .from('users')
+      .select('id')
+      .eq('username', username);
+
+    if (existingError) {
+      // Unexpected query error (e.g. network or RLS config)
+      setErrorText(existingError.message);
+      return;
     }
+
+    // If any record found, username is taken
+    if (existingUser && existingUser.length > 0) {
+      setUsername(''); // Clears only the username field
+      setErrorText('Username taken'); // Show the error
+      return;
+    }
+
+    // 2) If available, proceed to sign up
+    const { error } = await signUp(email, password, { display_name: username });
+    if (error) {
+      // If there's a duplicate constraint race condition or other error
+      setErrorText(error.message);
+      return;
+    }
+
+    // 3) If successful, navigate or show success
+    navigation.navigate('Home' as never);
   };
 
   return (
@@ -47,7 +73,7 @@ export default function RegisterScreen() {
         <TextInput
           style={styles.input}
           placeholder=""
-          autoCapitalize="words"
+          autoCapitalize="none"
           value={username}
           onChangeText={setUsername}
         />
@@ -94,11 +120,12 @@ export default function RegisterScreen() {
   );
 }
 
+// Your existing styles or as shown before
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
-    backgroundColor: '#F8F6F2', // Soft off-white
+    backgroundColor: '#F8F6F2',
     paddingHorizontal: 20,
   },
   header: {
@@ -108,7 +135,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   textRow: {
-    flexDirection: 'row', 
+    flexDirection: 'row',
     marginBottom: 30,
   },
   subText: {
@@ -118,7 +145,7 @@ const styles = StyleSheet.create({
   linkText: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: colors.camel
+    color: colors.camel,
   },
   inputContainer: {
     marginBottom: 20,
@@ -136,7 +163,7 @@ const styles = StyleSheet.create({
     color: '#000',
   },
   button: {
-    backgroundColor: colors.coffee, 
+    backgroundColor: colors.coffee,
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
@@ -153,3 +180,4 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 });
+

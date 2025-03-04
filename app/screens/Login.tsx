@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { useAuth } from '../AuthProvider';
 import { useNavigation } from '@react-navigation/native';
-import { supabase } from '@/supabase'; // Ensure Supabase is correctly imported
+import { supabase } from '@/lib/supabase'; // Ensure Supabase is correctly imported
 import colors from '@/assets/colors';
 
 export default function LoginScreen() {
