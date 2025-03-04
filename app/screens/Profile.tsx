@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Image, FlatList, StyleSheet, Button } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import { useAuth } from './AuthProvider'; // or wherever your hook is located
-import { supabase } from '../lib/supabase'; // adjust path to your Supabase client
-import colors from '@/assets/colors'; // if you're using it
+import { useAuth } from '../AuthProvider'; // or wherever your hook is located
+import { supabase } from '@/lib/supabase'; // adjust path to your Supabase client
+import colors from '../assets/colors'; // if you're using it
 
 // For color-coding the user score (or rating)
 const getRatingColor = (score: number) => {
@@ -135,7 +135,7 @@ const Profile: React.FC = () => {
       {/* Stats Section (placeholder data for now) */}
       <View style={styles.statsContainer}>
         <View style={styles.statRow}>
-          <Text style={styles.statCategory}>Genres</Text>
+          <Text style={styles.statCategory}>Top Genres</Text>
           <Text style={styles.statValue}>Fiction, Sci-Fi, Mystery</Text>
         </View>
         <View style={styles.statRow}>

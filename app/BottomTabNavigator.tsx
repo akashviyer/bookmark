@@ -7,9 +7,9 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import AddBook from './AddBook';
-import Profile from './Profile';
-import colors from '@/assets/colors';
+import AddBook from './screens/AddBook';
+import Profile from './screens/Profile';
+import colors from './assets/colors';
 
 const ReadingListScreen = () => <AddBook />;
 const AddBookScreen = () => <AddBook />;
@@ -49,7 +49,7 @@ export default function BottomTabNavigator() {
           options={{
             tabBarIcon: ({ size }) => (
               <Image
-                source={require("../assets/icons/bookshelf.png")}
+                source={require("./assets/icons/bookshelf.png")}
                 style={[styles.icon, { width: size, height: size }]}
               />
             ),
@@ -61,7 +61,7 @@ export default function BottomTabNavigator() {
           options={{
             tabBarIcon: ({ size }) => (
               <Image
-                source={require("../assets/icons/add-book.png")}
+                source={require("./assets/icons/add-book.png")}
                 style={[styles.icon, { width: size, height: size } ]}
               />
             ),
@@ -73,7 +73,7 @@ export default function BottomTabNavigator() {
           options={{
             tabBarIcon: ({ size }) => (
               <Image
-                source={require("../assets/icons/profile.png")}
+                source={require("./assets/icons/profile.png")}
                 style={[styles.icon, { width: size, height: size }]}
               />
             ),
