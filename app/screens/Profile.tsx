@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { View, Text, Image, FlatList, StyleSheet, Button } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useAuth } from '../AuthProvider'; // or wherever your hook is located
 import { supabase } from '@/lib/supabase'; // adjust path to your Supabase client
+import { useFocusEffect } from '@react-navigation/native';
 import colors from '../assets/colors'; // if you're using it
 
 // For color-coding the user score (or rating)
@@ -72,46 +73,52 @@ const Profile: React.FC = () => {
   }, [user]);
 
   // Fetch user's marked books from Supabase
-  useEffect(() => {
+  const fetchUserBooks = useCallback(async () => {
     if (!user) return;
 
-    const fetchUserBooks = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('user_books')
-          /**
-           * select columns from user_books plus the joined
-           * columns from books (aliased as 'books').
-           */
-          .select(`
+    try {
+      const { data, error } = await supabase
+        .from('user_books')
+        /**
+         * select columns from user_books plus the joined
+         * columns from books (aliased as 'books').
+         */
+        .select(`
+          isbn,
+          score,
+          books (
             isbn,
-            score,
-            books (
-              isbn,
-              title,
-              genres,
-              cover_url,
-              author,
-              publisher,
-              year,
-              cover_bucket_filepath
-            )
-          `)
-          .eq('user_id', user.id)
-          .order('score', { ascending: false });
+            title,
+            genres,
+            cover_url,
+            author,
+            publisher,
+            year,
+            cover_bucket_filepath
+          )
+        `)
+        .eq('user_id', user.id)
+        .order('score', { ascending: false });
 
-        if (error) throw error;
-        if (!data) return;
+      if (error) throw error;
+      if (!data) return;
 
-        // data is an array of `UserBookRow` objects with nested 'books'
-        setUserBooks(data as unknown as UserBookRow[]);
-      } catch (err: any) {
-        setErrorText(err.message);
-      }
-    };
-
-    fetchUserBooks();
+      // data is an array of `UserBookRow` objects with nested 'books'
+      setUserBooks(data as unknown as UserBookRow[]);
+    } catch (err: any) {
+      setErrorText(err.message);
+    }
   }, [user]);
+
+  useEffect(() => {
+    fetchUserBooks();
+  }, [fetchUserBooks]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchUserBooks();
+    }, [fetchUserBooks])
+  );
 
   return (
     <View style={styles.container}>
@@ -140,7 +147,7 @@ const Profile: React.FC = () => {
         </View>
         <View style={styles.statRow}>
           <Text style={styles.statCategory}>Books Read</Text>
-          Make the statValue for books read equal to the length of the userBooks array
+          {/* Make the statValue for books read equal to the length of the userBooks array */}
           <Text style={styles.statValue}>{userBooks.length}</Text>
         </View>
       </View>

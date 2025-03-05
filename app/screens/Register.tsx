@@ -45,7 +45,10 @@ export default function RegisterScreen() {
     // 2) If available, proceed to sign up
     const { error } = await signUp(email, password, { display_name: username });
     if (error) {
-      // If there's a duplicate constraint race condition or other error
+      if (error.message.includes('contain at least')) {
+        setErrorText('Password must contain one uppercase letter, one lowercase letter, and one number');
+        return;
+      }
       setErrorText(error.message);
       return;
     }
