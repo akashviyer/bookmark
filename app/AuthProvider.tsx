@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../supabase';
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
 
 interface SignUpResult {

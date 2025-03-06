@@ -2,10 +2,11 @@ import { useLocalSearchParams } from "expo-router";
 import { View, Text, Image, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from "react-native";
 import { useState } from "react";
 import { Bookmark, BookPlus } from "lucide-react-native";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "../../supabase";
 import md5 from "md5";
 import { useRouter } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
+import React from "react";
 
 
 export default function BookDetails() {

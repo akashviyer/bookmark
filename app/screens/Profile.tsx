@@ -1,10 +1,10 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { View, Text, Image, FlatList, StyleSheet, Button } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import { useAuth } from '../AuthProvider'; // or wherever your hook is located
-import { supabase } from '@/lib/supabase'; // adjust path to your Supabase client
+import { useAuth } from '../AuthProvider'; // Adjust path
+import { supabase } from '../../supabase'; // Adjust path
 import { useFocusEffect } from '@react-navigation/native';
-import colors from '../assets/colors'; // if you're using it
+import colors from '../assets/colors'; // If you're using this for theming
 
 // For color-coding the user score (or rating)
 const getRatingColor = (score: number) => {
@@ -18,11 +18,11 @@ interface Book {
   isbn: string;
   title: string;
   genres: string[]; 
-  cover_url: string;
+  cover_bucket_filepath: string | null; // Path in storage
+  cover_url: string | null; // Fallback URL (e.g., Open Library)
   author: string;
   publisher: string;
   year: number;
-  cover_bucket_filepath: string;
 }
 
 // Represents a row in `user_books` joined with its `books` record
@@ -32,10 +32,19 @@ interface UserBookRow {
   books: Book;      // joined book row
 }
 
+// Function to determine which cover URL to use
+const getBookCoverUrl = (filepath: string | null, fallbackUrl: string | null) => {
+  if (filepath) {
+    return supabase.storage.from('covers').getPublicUrl(filepath).data.publicUrl;
+  }
+  return fallbackUrl || null; // Use Open Library or another source if no storage path exists
+};
+
 const Profile: React.FC = () => {
   const { user, signOut } = useAuth();
   const [errorText, setErrorText] = useState('');
   const [userBooks, setUserBooks] = useState<UserBookRow[]>([]);
+  const [bio, setBio] = useState('');
   const username = user?.user_metadata.display_name ?? 'Unknown User';
 
   // Handle sign out
@@ -47,8 +56,7 @@ const Profile: React.FC = () => {
     }
   };
 
-  // Fetch user's bio from supabase and store it in variable bio
-  const [bio, setBio] = useState('');
+  // Fetch user's bio from Supabase
   useEffect(() => {
     if (!user) return;
 
@@ -79,10 +87,6 @@ const Profile: React.FC = () => {
     try {
       const { data, error } = await supabase
         .from('user_books')
-        /**
-         * select columns from user_books plus the joined
-         * columns from books (aliased as 'books').
-         */
         .select(`
           isbn,
           score,
@@ -90,11 +94,11 @@ const Profile: React.FC = () => {
             isbn,
             title,
             genres,
+            cover_bucket_filepath,
             cover_url,
             author,
             publisher,
-            year,
-            cover_bucket_filepath
+            year
           )
         `)
         .eq('user_id', user.id)
@@ -103,7 +107,6 @@ const Profile: React.FC = () => {
       if (error) throw error;
       if (!data) return;
 
-      // data is an array of `UserBookRow` objects with nested 'books'
       setUserBooks(data as unknown as UserBookRow[]);
     } catch (err: any) {
       setErrorText(err.message);
@@ -123,7 +126,7 @@ const Profile: React.FC = () => {
   return (
     <View style={styles.container}>
       <View style={styles.signOutButton}>
-      <Button title="Sign Out" onPress={handleSignOut} />
+        <Button title="Sign Out" onPress={handleSignOut} />
       </View>
       {errorText ? <Text style={styles.error}>{errorText}</Text> : null}
 
@@ -139,7 +142,7 @@ const Profile: React.FC = () => {
         </View>
       </View>
 
-      {/* Stats Section (placeholder data for now) */}
+      {/* Stats Section */}
       <View style={styles.statsContainer}>
         <View style={styles.statRow}>
           <Text style={styles.statCategory}>Top Genres</Text>
@@ -147,7 +150,6 @@ const Profile: React.FC = () => {
         </View>
         <View style={styles.statRow}>
           <Text style={styles.statCategory}>Books Read</Text>
-          {/* Make the statValue for books read equal to the length of the userBooks array */}
           <Text style={styles.statValue}>{userBooks.length}</Text>
         </View>
       </View>
@@ -165,11 +167,14 @@ const Profile: React.FC = () => {
         keyExtractor={(item) => item.isbn}
         renderItem={({ item }) => {
           const book = item.books;
+          const fileName = book.cover_bucket_filepath ? book.cover_bucket_filepath.split('/').pop() ?? null : null;
+          const bookCoverUrl = getBookCoverUrl(fileName, book.cover_url);
+
           return (
             <View>
               <View style={styles.bookItem}>
                 <Image
-                  source={{ uri: book.cover_url }}
+                  source={bookCoverUrl ? { uri: bookCoverUrl } : require('../assets/placeholders/missing_book.png')}
                   style={styles.bookCover}
                 />
                 <View style={styles.bookInfo}>
