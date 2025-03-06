@@ -34,49 +34,6 @@ export default function BookDetails() {
   
       console.log("coverBucketFilepath generated:", coverBucketFilepath);
   
-      // // Fetch the image safely
-      // if (typeof cover !== 'string') {
-      //   throw new Error("Cover URL is not a valid string.");
-      // }
-  
-      // console.log("Fetching image from:", cover);
-      // const response = await fetch(cover);
-      // if (!response.ok) throw new Error("Failed to fetch cover image.");
-      // const blob = await response.blob();
-      // console.log("Image fetched successfully.");
-  
-      // // Check if file exists before uploading
-      // console.log("Checking if file already exists...");
-      // const { data: fileExists, error: checkError } = await supabase.storage
-      //   .from("covers")
-      //   .list('', { search: coverBucketFilepath });
-  
-      // if (checkError) {
-      //   console.error("Error checking file existence:", checkError);
-      //   throw new Error("Error checking file existence.");
-      // }
-  
-      // console.log("File exists check result:", fileExists);
-      
-      // try {
-      //   console.log("Uploading file:", coverBucketFilepath);
-      
-      //   const { data: uploadData, error: uploadError } = await supabase.storage
-      //     .from("covers")
-      //     .upload(coverBucketFilepath, blob, { contentType: blob.type || "image/jpeg" });
-      
-      //   console.log("Upload response:", { uploadData, uploadError });
-      
-      //   if (uploadError) {
-      //     console.error("Upload error:", uploadError);
-      //     throw new Error(`Upload failed: ${uploadError.message}`);
-      //   }
-      
-      //   console.log("Upload successful:", uploadData);
-      // } catch (uploadErr) {
-      //   console.error("Unexpected upload error:", uploadErr);
-      // }
-      
       // Add book to the database
       console.log("Calling add_book RPC...");
       const { data, error } = await supabase.rpc("add_book", {
