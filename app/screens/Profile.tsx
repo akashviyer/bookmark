@@ -44,6 +44,7 @@ const Profile: React.FC = () => {
   const { user, signOut } = useAuth();
   const [errorText, setErrorText] = useState('');
   const [userBooks, setUserBooks] = useState<UserBookRow[]>([]);
+  const [favoriteGenres, setFavoriteGenres] = useState<string[]>([]);
   const [bio, setBio] = useState('');
   const username = user?.user_metadata.display_name ?? 'Unknown User';
 
@@ -80,6 +81,20 @@ const Profile: React.FC = () => {
     fetchBio();
   }, [user]);
 
+
+  const fetchFavoriteGenres = useCallback(async () => {
+    if (!user) return;
+    try {
+      const { data, error } = await supabase.rpc('get_favorite_genres', {
+        user_id: user.id,
+      });
+      if (error) throw error;
+      setFavoriteGenres(data ?? []);
+    } catch (err: any) {
+      setErrorText(err.message);
+    }
+  }, [user]);
+
   // Fetch user's marked books from Supabase
   const fetchUserBooks = useCallback(async () => {
     if (!user) return;
@@ -114,13 +129,15 @@ const Profile: React.FC = () => {
   }, [user]);
 
   useEffect(() => {
+    fetchFavoriteGenres();
     fetchUserBooks();
-  }, [fetchUserBooks]);
+  }, [fetchFavoriteGenres, fetchUserBooks]);
 
   useFocusEffect(
     useCallback(() => {
+      fetchFavoriteGenres();
       fetchUserBooks();
-    }, [fetchUserBooks])
+    }, [fetchFavoriteGenres, fetchUserBooks])
   );
 
   return (
@@ -146,7 +163,7 @@ const Profile: React.FC = () => {
       <View style={styles.statsContainer}>
         <View style={styles.statRow}>
           <Text style={styles.statCategory}>Top Genres</Text>
-          <Text style={styles.statValue}>Fiction, Sci-Fi, Mystery</Text>
+          <Text style={styles.statValue}>{favoriteGenres.length > 0 ? favoriteGenres.join(', ') : 'Not enough data'}</Text>
         </View>
         <View style={styles.statRow}>
           <Text style={styles.statCategory}>Books Read</Text>
