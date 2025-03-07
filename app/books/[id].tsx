@@ -4,8 +4,6 @@ import { useState, useEffect } from "react";
 import { Bookmark, BookPlus, ArrowLeft } from "lucide-react-native";
 import { supabase } from "../../supabase";
 import md5 from "md5";
-import { useRouter } from "expo-router";
-import { ArrowLeft } from "lucide-react-native";
 import { formatAuthors } from "../utils/FormatAuthor";
 import React from "react";
 import { useAuth } from "../AuthProvider";
