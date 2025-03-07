@@ -32,6 +32,9 @@ yarn-error.*
 # local env files
 .env*.local
 
+# Supabase folder
+.supabase/
+
 # typescript
 *.tsbuildinfo
 

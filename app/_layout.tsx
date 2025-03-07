@@ -1,4 +1,4 @@
-import colors from "@/app/assets/colors";
+import colors from "../app/assets/colors";
 import { Stack } from "expo-router";
 
 export default function RootLayout() {
