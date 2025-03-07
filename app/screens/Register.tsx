@@ -113,6 +113,8 @@ export default function RegisterScreen() {
           secureTextEntry
           value={confirmPassword}
           onChangeText={setConfirmPassword}
+          returnKeyType="done"
+          onSubmitEditing={handleRegister}
         />
       </View>
 

@@ -10,6 +10,7 @@ export default function LoginScreen() {
   const navigation = useNavigation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errorText, setErrorText] = useState('');
 
   const handleLogin = async () => {
@@ -62,13 +63,20 @@ export default function LoginScreen() {
 
       <View style={styles.inputContainer}>
         <Text style={styles.inputLabel}>Password</Text>
-        <TextInput
-          style={styles.input}
-          placeholder=""
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
-        />
+        <View style={styles.passwordWrapper}>
+          <TextInput
+            style={styles.passwordInput}
+            placeholder=""
+            secureTextEntry={!showPassword}
+            value={password}
+            onChangeText={setPassword}
+            returnKeyType="done"
+            onSubmitEditing={handleLogin} // Pressing Enter triggers login
+          />
+          <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+            <Text style={styles.emoji}>{showPassword ? '🐵' : '🙈'}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Forgot Password Link */}
@@ -124,6 +132,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#000',
   },
+  passwordWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderColor: '#AAA',
+  },
+  passwordInput: {
+    flex: 1,
+    paddingVertical: 8,
+    fontSize: 16,
+    color: '#000',
+  },
+  emoji: {
+    fontSize: 12,
+    marginLeft: 10,
+  },
   forgotPassword: {
     color: '#6F4E37',
     fontSize: 16,
@@ -148,4 +172,3 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 });
-
