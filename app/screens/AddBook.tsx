@@ -65,6 +65,7 @@ const AddBook: React.FC = () => {
         data={books}
         keyExtractor={(item) => item.key}
         ItemSeparatorComponent={renderSeparator}
+        contentContainerStyle={{ paddingBottom: 80 }}
         renderItem={({ item }) => (
           <TouchableOpacity onPress={() => handleBookPress(item)}>
             <View style={styles.bookItem}>

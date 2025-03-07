@@ -1,5 +1,6 @@
 import validGenres from "../constants/genres";
 import { Book } from "@/app/assets/types";
+import { formatTitle } from "./FormatTitle";
 
 export const fetchBooks = async (searchQuery: string): Promise<Book[]> => {
   if (!searchQuery) return [];
@@ -13,14 +14,14 @@ export const fetchBooks = async (searchQuery: string): Promise<Book[]> => {
     const seenBooks = new Set();
     const filteredBooks = data.docs
       .map((book: Book) => {
-        const titleLower = book.title.toLowerCase();
-        const isBoxSet = /(box set)/i.test(titleLower);
+        const titleFormatted = formatTitle(book.title);
+        const isBoxSet = /(box set)/i.test(titleFormatted);
         const author = book.author_name ? book.author_name.join(", ").toLowerCase() : "unknown";
         const isStudyGuide =
-          /(study guide|quicklet|student workbook|supersummary|cliffsnotes|review)/i.test(titleLower) ||
+          /(study guide|quicklet|student workbook|supersummary|cliffsnotes|review)/i.test(titleFormatted) ||
           /(supersummary|sparknotes|cliffsnotes)/i.test(author);
 
-        const bookKey = `${titleLower}-${author}`;
+        const bookKey = `${titleFormatted}-${author}`;
 
         if (book.cover_i && !isBoxSet && !isStudyGuide && !seenBooks.has(bookKey)) {
           seenBooks.add(bookKey);
@@ -34,6 +35,7 @@ export const fetchBooks = async (searchQuery: string): Promise<Book[]> => {
 
           return {
             ...book,
+            title: titleFormatted, // Properly formatted title
             subject: genres.length > 0 ? genres : ["N/A"],
           };
         }

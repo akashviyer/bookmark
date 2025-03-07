@@ -1,10 +1,10 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { View, Text, Image, FlatList, StyleSheet, Button } from 'react-native';
+import { View, Text, Image, FlatList, StyleSheet, Button, TouchableOpacity } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useAuth } from '../AuthProvider'; // or wherever your hook is located
 import { supabase } from '@/lib/supabase'; // adjust path to your Supabase client
 import { useFocusEffect } from '@react-navigation/native';
-import colors from '../assets/colors'; // if you're using it
+
 
 // For color-coding the user score (or rating)
 const getRatingColor = (score: number) => {
@@ -155,7 +155,7 @@ const Profile: React.FC = () => {
       {/* Reading List Header */}
       <View style={styles.headerContainer}>
         <FontAwesome name="book" size={20} color="#000" style={styles.bookIcon} />
-        <Text style={styles.readingListHeader}>My Marked Books</Text>
+        <Text style={styles.readingListHeader}>My Bookshelf</Text>
       </View>
       <View style={styles.headerSeparator} />
 
@@ -163,6 +163,7 @@ const Profile: React.FC = () => {
       <FlatList
         data={userBooks}
         keyExtractor={(item) => item.isbn}
+        contentContainerStyle={{ paddingBottom: 80 }}
         renderItem={({ item }) => {
           const book = item.books;
           return (

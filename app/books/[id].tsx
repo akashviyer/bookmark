@@ -107,32 +107,39 @@ export default function BookDetails() {
   };
     
    
-
   return (
     <View style={styles.container}>
+      {/* Back Button */}
       <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-        <ArrowLeft size={24} color="black" />
+        <ArrowLeft size={28} color="#4e1612" />
       </TouchableOpacity>
+
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {typeof cover === "string" ? <Image source={{ uri: cover }} style={styles.bookCover} /> : <View style={styles.noCover} />}
+
+        {/* Book Info */}
         <Text style={styles.title}>{title}</Text>
-        <Text style={styles.author}>{author}</Text>
-        <Text>Published: {year}</Text>
-        <Text>Publisher: {publisher}</Text>
-        <Text>Genres: {subject}</Text>
-  
+        <Text style={styles.author}>by {author}</Text>
+        <Text style={styles.info}>Published: {year}</Text>
+        <Text style={styles.info}>{subject}</Text>
+
+        {/* Action Buttons */}
         <View style={styles.buttonsContainer}>
           <TouchableOpacity style={styles.button} onPress={addBookToBookshelf} disabled={loading}>
-            {loading ? <ActivityIndicator color="white" /> : <BookPlus size={22} color="white" />}
+            {loading ? (
+              <ActivityIndicator color="#4e1612" />
+            ) : (
+              <BookPlus size={22} color="#4e1612" /> // Dark brown icon
+            )}
             <Text style={styles.buttonText}>Add to Bookshelf</Text>
           </TouchableOpacity>
-  
+          
           <TouchableOpacity
             style={[styles.button, isBookmarked ? styles.bookmarkedButton : {}]}
             onPress={() => setIsBookmarked(!isBookmarked)}
           >
-            <Bookmark size={22} color="white" fill={isBookmarked ? "white" : "none"} />
-            <Text style={styles.buttonText}>To Be Read</Text>
+            <Bookmark size={22} color="#4e1612" fill={isBookmarked ? "#4e1612" : "none"} /> // Dark brown icon
+            <Text style={styles.buttonText}>{isBookmarked ? "Saved" : "Reading List"}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -145,9 +152,14 @@ const styles = StyleSheet.create({
   scrollContent: { padding: 20, alignItems: "center", paddingTop: 50 },
   bookCover: { width: 165, height: 250, marginBottom: 20 },
   noCover: { width: 150, height: 220, backgroundColor: "#ccc", marginBottom: 20 },
-  title: { fontSize: 22, fontWeight: "bold", textAlign: "center", marginBottom: 10 },
-  author: { fontSize: 18, fontStyle: "italic", textAlign: "center", marginBottom: 10 },
-
+  title: { fontSize: 22, fontWeight: "bold", textAlign: "center", marginBottom: 5 },
+  author: { fontSize: 18, textAlign: "center", marginBottom: 10 },
+  info: {
+    fontSize: 13,
+    textAlign: "center",
+    color: "#333",
+    marginBottom: 4,
+  },
   // Buttons Row
   buttonsContainer: {
     flexDirection: "row",
@@ -158,23 +170,16 @@ const styles = StyleSheet.create({
   button: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#c29b6d",
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderRadius: 25,
+    paddingVertical: 12,
+    paddingHorizontal: 5,
     gap: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-    elevation: 4,
   },
   bookmarkedButton: {
-    backgroundColor: "#8e5f3a",
+    backgroundColor: "rgba(78, 22, 18, 0.4)", // Slightly more opaque when active
   },
   buttonText: {
     fontSize: 16,
-    color: "white",
+    color: "#4e1612", // Dark brown text
     fontWeight: "bold",
   },
   backButton: {
