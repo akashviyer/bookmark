@@ -73,7 +73,7 @@ export default function BottomTabNavigator() {
           options={{
             tabBarIcon: ({ size }) => (
               <Image
-                source={require("./assets/icons/profile.png")}
+                source={require("./assets/placeholders/bookmark_pfp.jpg")}
                 style={[styles.icon, { width: size, height: size }]}
               />
             ),
@@ -81,25 +81,16 @@ export default function BottomTabNavigator() {
         />
       </Tab.Navigator>
 
-      {/* Sliding Indicator */}
-      <Animated.View
-        style={[
-          styles.indicator,
-          { width: barWidth },
-          useAnimatedStyle(() => ({
-            transform: [{ translateX: translateX.value }],
-          })),
-        ]}
-      />
     </>
   );
 }
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: colors.offwhite,
     height: 70, // Reduced height for better icon placement
     position: "absolute",
+    borderTopWidth: 0.5,
+    borderTopColor: colors.coffee,
   },
   tabBarItem: {
     justifyContent: "center", // Ensures vertical centering
@@ -109,12 +100,5 @@ const styles = StyleSheet.create({
   },
   icon: {
     resizeMode: "contain", // Ensures proper scaling
-  },
-  indicator: {
-    position: "absolute",
-    bottom: 70, // Adjusted to match new tab bar height
-    height: 4,
-    backgroundColor: colors.sage,
-    borderRadius: 2,
-  },
+  }
 });

@@ -6,6 +6,7 @@ import { supabase } from "../../supabase";
 import md5 from "md5";
 import { useRouter } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
+import { formatAuthors } from "../utils/FormatAuthor";
 import React from "react";
 
 
@@ -77,7 +78,7 @@ export default function BookDetails() {
 
         {/* Book Info */}
         <Text style={styles.title}>{title}</Text>
-        <Text style={styles.author}>by {author}</Text>
+        <Text style={styles.author}>{formatAuthors(author)}</Text>
         <Text style={styles.info}>Published: {year}</Text>
         <Text style={styles.info}>{subject}</Text>
 
@@ -96,7 +97,7 @@ export default function BookDetails() {
             style={[styles.button, isBookmarked ? styles.bookmarkedButton : {}]}
             onPress={() => setIsBookmarked(!isBookmarked)}
           >
-            <Bookmark size={22} color="#4e1612" fill={isBookmarked ? "#4e1612" : "none"} /> // Dark brown icon
+            {React.createElement(Bookmark, { size: 22, color: "#4e1612", fill: isBookmarked ? "#4e1612" : "none" })}
             <Text style={styles.buttonText}>{isBookmarked ? "Saved" : "Reading List"}</Text>
           </TouchableOpacity>
         </View>
