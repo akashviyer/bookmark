@@ -7,7 +7,7 @@ export const fetchBooks = async (searchQuery: string): Promise<Book[]> => {
 
   try {
     const response = await fetch(
-      `https://openlibrary.org/search.json?q=${encodeURIComponent(searchQuery)}&limit=20&fields=key,title,author_name,first_publish_year,cover_i,subject`
+      `https://openlibrary.org/search.json?q=${encodeURIComponent(searchQuery)}&limit=20&fields=key,title,author_name,first_publish_year,cover_i,subject,isbn`
     );
     const data = await response.json();
 
@@ -35,7 +35,7 @@ export const fetchBooks = async (searchQuery: string): Promise<Book[]> => {
 
           return {
             ...book,
-            title: titleFormatted, // Properly formatted title
+            title: titleFormatted,
             subject: genres.length > 0 ? genres : ["N/A"],
           };
         }

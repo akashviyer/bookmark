@@ -37,10 +37,10 @@ const AddBook: React.FC = () => {
         id: book.key,
         title: book.title,
         author: book.author_name?.join(", ") || "Unknown",
-        year: book.first_publish_year || "N/A",
-        publisher: book.publisher?.join(", ") || "N/A",
+        year: book.first_publish_year || "",
+        publisher: book.publisher?.join(", ") || "",
         cover: book.cover_i ? `https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg` : null,
-        subject: book.subject?.join(", ") || "N/A",
+        subject: book.subject?.join(", ") || "",
       },
     });
   };

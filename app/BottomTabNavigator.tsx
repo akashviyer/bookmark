@@ -7,13 +7,10 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import UserFeedScreen from './screens/UserFeedScreen';
 import AddBook from './screens/AddBook';
 import Profile from './screens/Profile';
 import colors from './assets/colors';
-
-const ReadingListScreen = () => <AddBook />;
-const AddBookScreen = () => <AddBook />;
-const ProfileScreen = () => <Profile />;
 
 const Tab = createBottomTabNavigator();
 const { width } = Dimensions.get('window');
@@ -30,7 +27,7 @@ export default function BottomTabNavigator() {
           headerShown: false,
           tabBarStyle: styles.tabBar,
           tabBarShowLabel: false,
-          tabBarItemStyle: styles.tabBarItem, // This ensures vertical centering
+          tabBarItemStyle: styles.tabBarItem,
         }}
         screenListeners={{
           state: (e) => {
@@ -44,8 +41,8 @@ export default function BottomTabNavigator() {
         }}
       >
         <Tab.Screen
-          name="Bookshelf"
-          component={ReadingListScreen}
+          name="Feed"
+          component={UserFeedScreen}
           options={{
             tabBarIcon: ({ size }) => (
               <Image
@@ -57,19 +54,19 @@ export default function BottomTabNavigator() {
         />
         <Tab.Screen
           name="AddBook"
-          component={AddBookScreen}
+          component={AddBook}
           options={{
             tabBarIcon: ({ size }) => (
               <Image
                 source={require("./assets/icons/add-book.png")}
-                style={[styles.icon, { width: size, height: size } ]}
+                style={[styles.icon, { width: size, height: size }]}
               />
             ),
           }}
         />
         <Tab.Screen
           name="Profile"
-          component={ProfileScreen}
+          component={Profile}
           options={{
             tabBarIcon: ({ size }) => (
               <Image
@@ -80,25 +77,24 @@ export default function BottomTabNavigator() {
           }}
         />
       </Tab.Navigator>
-
     </>
   );
 }
 
 const styles = StyleSheet.create({
   tabBar: {
-    height: 70, // Reduced height for better icon placement
+    height: 70,
     position: "absolute",
     borderTopWidth: 0.5,
     borderTopColor: colors.coffee,
   },
   tabBarItem: {
-    justifyContent: "center", // Ensures vertical centering
+    justifyContent: "center",
     alignItems: "center",
-    height: "100%", // Takes full height of tab bar
+    height: "100%",
     top: 13,
   },
   icon: {
-    resizeMode: "contain", // Ensures proper scaling
+    resizeMode: "contain",
   }
 });

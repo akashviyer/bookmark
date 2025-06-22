@@ -1,21 +1,29 @@
+import React, { useState, useEffect } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { View, Text, Image, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from "react-native";
-import { useState, useEffect } from "react";
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+  ActivityIndicator,
+} from "react-native";
 import { Bookmark, BookPlus, ArrowLeft } from "lucide-react-native";
 import { supabase } from "../../supabase";
-import md5 from "md5";
 import { formatAuthors } from "../utils/FormatAuthor";
-import React from "react";
 import { useAuth } from "../AuthProvider";
+import uuid from "react-native-uuid";
 
 export default function BookDetails() {
-  const { title, author, year, publisher, cover, subject, isbn } = useLocalSearchParams();
+  const { title, author, year, publisher, cover, subject, isbn, id } = useLocalSearchParams();
   const [isBookAdded, setIsBookAdded] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { user } = useAuth();
-  
+
   const addBookToBookshelf = async () => {
     if (isBookAdded) return;
 
@@ -24,20 +32,29 @@ export default function BookDetails() {
     
     try {
       let coverBucketFilepath = null;
-    
+
       if (typeof cover === 'string' && cover.startsWith('http')) {
-        const fileExt = cover.split(".").pop();
-        const hashedFilename = md5(cover);
-        const fileName = `${hashedFilename}.${fileExt}`;
-        coverBucketFilepath = `public/covers/${fileName}`;
+        const fileExt = cover.split(".").pop()?.split("?")[0] || "jpg"; // handles URLs with queries
+        const randomFileName = `${uuid.v4() as string}.${fileExt}`;
+        coverBucketFilepath = `${randomFileName}`; // 👈 Store just the filename
       }
-    
+
       if (!coverBucketFilepath) {
         throw new Error("coverBucketFilepath is null! Check filename generation.");
       }
-    
-      console.log("coverBucketFilepath generated:", coverBucketFilepath);
-    
+
+      console.log("Adding book to bookshelf with details:", {
+        title,
+        author,
+        year,
+        publisher,
+        cover,
+        coverBucketFilepath,
+        subject,
+        isbn,
+        id
+      });
+      
       const { data, error } = await supabase.rpc("add_book", {
         book_title: title,
         book_author: author,
@@ -48,12 +65,12 @@ export default function BookDetails() {
         book_genres: typeof subject === 'string' ? subject.split(",").map((g) => g.trim()) : [],
         book_isbn: isbn ?? null,
       });
-    
+
       if (error) {
         console.error("Supabase RPC Error:", error.message);
         throw new Error("Error adding book to bookshelf.");
       }
-    
+
       console.log("Book added successfully to database.");
       Alert.alert("Success", `Book added successfully!`);
       setIsBookAdded(true);
@@ -73,7 +90,11 @@ export default function BookDetails() {
       </TouchableOpacity>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {typeof cover === "string" ? <Image source={{ uri: cover }} style={styles.bookCover} /> : <View style={styles.noCover} />}
+        {typeof cover === "string" ? (
+          <Image source={{ uri: cover }} style={styles.bookCover} />
+        ) : (
+          <View style={styles.noCover} />
+        )}
 
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.author}>{formatAuthors(author)}</Text>
@@ -81,26 +102,38 @@ export default function BookDetails() {
         <Text style={styles.info}>{subject}</Text>
 
         <View style={styles.buttonsContainer}>
-          <TouchableOpacity style={styles.button} onPress={isBookAdded ? () => {} : addBookToBookshelf} disabled={isBookAdded || loading}>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={isBookAdded ? () => {} : addBookToBookshelf}
+            disabled={isBookAdded || loading}
+          >
             {loading ? (
               <ActivityIndicator color="#4e1612" />
             ) : (
               <BookPlus size={22} color="#4e1612" />
             )}
-            <Text style={styles.buttonText}>{isBookAdded ? "Book Added" : "Add to Bookshelf"}</Text>
+            <Text style={styles.buttonText}>
+              {isBookAdded ? "Book Added" : "Add to Bookshelf"}
+            </Text>
           </TouchableOpacity>
-          
+
           <TouchableOpacity
             style={[styles.button, isBookmarked ? styles.bookmarkedButton : {}]}
             onPress={() => setIsBookmarked(!isBookmarked)}
           >
-            {React.createElement(Bookmark, { size: 22, color: "#4e1612", fill: isBookmarked ? "#4e1612" : "none" })}
-            <Text style={styles.buttonText}>{isBookmarked ? "Saved" : "Reading List"}</Text>
+            {React.createElement(Bookmark, {
+              size: 22,
+              color: "#4e1612",
+              fill: isBookmarked ? "#4e1612" : "none",
+            })}
+            <Text style={styles.buttonText}>
+              {isBookmarked ? "Saved" : "Reading List"}
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
     </View>
-  );  
+  );
 }
 
 const styles = StyleSheet.create({

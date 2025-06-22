@@ -32,18 +32,16 @@ serve(async (req) => {
     const imageData = await response.arrayBuffer();
     const contentType = response.headers.get("content-type") || "image/jpeg";
 
-    console.log(`Uploading image to: ${record.cover_bucket_filepath}`);
-
-    const fileName = record.cover_bucket_filepath.split("/").pop();
+    console.log(`Uploading image to: public/covers/${record.cover_bucket_filepath}`);
     
-    if (!fileName) {
+    if (!record.cover_bucket_filepath) {
       throw new Error("Invalid file path");
     }
 
     // Upload the image to Supabase Storage
     const { error } = await supabase.storage
       .from(COVER_BUCKET_NAME)
-      .upload(fileName, imageData, {
+      .upload(record.cover_bucket_filepath, imageData, {
         contentType,
         upsert: true,
       });

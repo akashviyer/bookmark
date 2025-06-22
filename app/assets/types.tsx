@@ -6,5 +6,6 @@ export type Book = {
     first_publish_year?: number;
     publisher?: string[];
     subject?: string[];
+    isbn?: string[];
   };
   

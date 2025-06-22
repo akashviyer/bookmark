@@ -185,8 +185,7 @@ const Profile: React.FC = () => {
         contentContainerStyle={{ paddingBottom: 80 }}
         renderItem={({ item }) => {
           const book = item.books;
-          const fileName = book.cover_bucket_filepath ? book.cover_bucket_filepath.split('/').pop() ?? null : null;
-          const bookCoverUrl = getBookCoverUrl(fileName, book.cover_url);
+          const bookCoverUrl = getBookCoverUrl(book.cover_bucket_filepath, book.cover_url);
 
           return (
             <View>
@@ -225,7 +224,7 @@ const styles = StyleSheet.create({
   statsContainer: { marginBottom: 20 },
   statRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 },
   statCategory: { fontSize: 16, fontWeight: 'bold', color: '#000' },
-  statValue: { fontSize: 16, fontWeight: 'bold', color: '#000' },
+  statValue: { fontSize: 16, color: '#000' },
   headerContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 5 },
   bookIcon: { marginRight: 8 },
   readingListHeader: { fontSize: 18, fontWeight: 'bold', color: '#000' },
