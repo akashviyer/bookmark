@@ -56,9 +56,13 @@ export default function BottomTabNavigator() {
           name="AddBook"
           component={AddBook}
           options={{
-            tabBarIcon: ({ size }) => (
+            tabBarIcon: ({ size, focused }) => (
               <Image
-                source={require("./assets/icons/add-book.png")}
+                source={
+                  focused
+                    ? require("./assets/icons/add-book-active.jpeg")
+                    : require("./assets/icons/add-book.jpeg")
+                }
                 style={[styles.icon, { width: size, height: size }]}
               />
             ),
@@ -95,6 +99,13 @@ const styles = StyleSheet.create({
     top: 13,
   },
   icon: {
-    resizeMode: "contain",
-  }
+    resizeMode: "contain", // Ensures proper scaling
+  },
+  indicator: {
+    position: "absolute",
+    bottom: 70, // Adjusted to match new tab bar height
+    height: 4,
+    backgroundColor: colors.sage,
+    borderRadius: 2,
+  },
 });
