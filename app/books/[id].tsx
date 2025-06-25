@@ -14,7 +14,7 @@ import { Bookmark, BookPlus, ArrowLeft } from "lucide-react-native";
 import { supabase } from "../../supabase";
 import { formatAuthors } from "../utils/FormatAuthor";
 import { useAuth } from "../AuthProvider";
-import uuid from "react-native-uuid";
+import md5 from "md5";
 
 export default function BookDetails() {
   const { title, author, year, publisher, cover, subject, isbn, id } = useLocalSearchParams();
@@ -26,23 +26,23 @@ export default function BookDetails() {
 
   const addBookToBookshelf = async () => {
     if (isBookAdded) return;
-
+  
     setLoading(true);
     console.log("Starting addBookToBookshelf...");
     
     try {
       let coverBucketFilepath = null;
-
+  
       if (typeof cover === 'string' && cover.startsWith('http')) {
-        const fileExt = cover.split(".").pop()?.split("?")[0] || "jpg"; // handles URLs with queries
-        const randomFileName = `${uuid.v4() as string}.${fileExt}`;
-        coverBucketFilepath = `${randomFileName}`; // 👈 Store just the filename
+        const fileExt = cover.split(".").pop()?.split("?")[0] || "jpg";
+        const hashedFilename = `${md5(cover)}.${fileExt}`;
+        coverBucketFilepath = hashedFilename;
       }
-
+  
       if (!coverBucketFilepath) {
         throw new Error("coverBucketFilepath is null! Check filename generation.");
       }
-
+  
       console.log("Adding book to bookshelf with details:", {
         title,
         author,
@@ -65,13 +65,38 @@ export default function BookDetails() {
         book_genres: typeof subject === 'string' ? subject.split(",").map((g) => g.trim()) : [],
         book_isbn: isbn ?? null,
       });
-
+  
       if (error) {
         console.error("Supabase RPC Error:", error.message);
         throw new Error("Error adding book to bookshelf.");
       }
-
-      console.log("Book added successfully to database.");
+  
+      // 👉 Call Edge Function to upload cover image
+      const session = await supabase.auth.getSession();
+      const accessToken = session.data.session?.access_token;
+      const edgeResponse = await fetch(
+        `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/save-book-cover`, 
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify({
+            record: {
+              cover_url: cover,
+              cover_bucket_filepath: coverBucketFilepath,
+            },
+          }),
+      });
+  
+      if (!edgeResponse.ok) {
+        const error = await edgeResponse.json();
+        console.error("Edge Function Error:", error);
+        throw new Error("Book added but cover upload failed.");
+      }
+  
+      console.log("Cover image uploaded via Edge Function.");
       Alert.alert("Success", `Book added successfully!`);
       setIsBookAdded(true);
     } catch (error) {

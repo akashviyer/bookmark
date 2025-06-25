@@ -4,7 +4,6 @@ import { FontAwesome } from '@expo/vector-icons';
 import { useAuth } from '../AuthProvider'; // Adjust path
 import { supabase } from '../../supabase'; // Adjust path
 import { useFocusEffect } from '@react-navigation/native';
-import colors from '../assets/colors'; // If you're using this for theming
 
 // For color-coding the user score (or rating)
 const getRatingColor = (score: number) => {

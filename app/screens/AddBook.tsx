@@ -35,6 +35,7 @@ const AddBook: React.FC = () => {
       pathname: "/books/[id]",
       params: {
         id: book.key,
+        isbn: book.isbn?.[0] || "",
         title: book.title,
         author: book.author_name?.join(", ") || "Unknown",
         year: book.first_publish_year || "",
