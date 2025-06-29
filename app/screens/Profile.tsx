@@ -1,12 +1,22 @@
-import React, { useState, useCallback, useEffect } from 'react';
-import { View, Text, Image, FlatList, StyleSheet, Button, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  View,
+  Text,
+  Image,
+  FlatList,
+  StyleSheet,
+  Button,
+  TouchableOpacity,
+} from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useAuth } from '../AuthProvider';
 import { supabase } from '../../supabase';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useNavigation,
+} from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { RootStackParamList } from '../assets/types.tsx';
-
+import type { RootStackParamList } from '../assets/types';
 
 const getRatingColor = (score: number) => {
   const hue = ((score - 1) / 9) * 120;
@@ -30,16 +40,22 @@ interface UserBookRow {
   books: Book;
 }
 
-const getBookCoverUrl = (filepath: string | null, fallbackUrl: string | null) => {
+const getBookCoverUrl = (
+  filepath: string | null,
+  fallbackUrl: string | null,
+) => {
   if (filepath) {
     return supabase.storage.from('covers').getPublicUrl(filepath).data.publicUrl;
   }
-  return fallbackUrl || null;
+  return fallbackUrl ?? null;
 };
 
+/* --------------------------------------------------------- */
 const Profile: React.FC = () => {
   const { user, signOut } = useAuth();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
   const [errorText, setErrorText] = useState('');
   const [userBooks, setUserBooks] = useState<UserBookRow[]>([]);
   const [favoriteGenres, setFavoriteGenres] = useState<string[]>([]);
@@ -51,36 +67,34 @@ const Profile: React.FC = () => {
   const handleSignOut = async () => {
     setErrorText('');
     const { error } = await signOut();
-    if (error) {
-      setErrorText(error.message);
-    }
+    if (error) setErrorText(error.message);
   };
 
-  useEffect(() => {
+  /* ---------- profile, books, genres fetching ---------- */
+  const fetchUserProfile = useCallback(async () => {
     if (!user) return;
-    const fetchUserProfile = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('users')
-          .select('bio, profile_pic')
-          .eq('id', user.id)
-          .single();
-        if (error) throw error;
-        if (data) {
-          setBio(data.bio);
-          setProfilePicPath(data.profile_pic);
-        }
-      } catch (err: any) {
-        setErrorText(err.message);
+    try {
+      const { data, error } = await supabase
+        .from('users')
+        .select('bio, profile_pic')
+        .eq('id', user.id)
+        .single();
+      if (error) throw error;
+      if (data) {
+        setBio(data.bio);
+        setProfilePicPath(data.profile_pic);
       }
-    };
-    fetchUserProfile();
+    } catch (err: any) {
+      setErrorText(err.message);
+    }
   }, [user]);
 
   const fetchFavoriteGenres = useCallback(async () => {
     if (!user) return;
     try {
-      const { data, error } = await supabase.rpc('get_favorite_genres', { user_id: user.id });
+      const { data, error } = await supabase.rpc('get_favorite_genres', {
+        user_id: user.id,
+      });
       if (error) throw error;
       setFavoriteGenres(data ?? []);
     } catch (err: any) {
@@ -93,7 +107,8 @@ const Profile: React.FC = () => {
     try {
       const { data, error } = await supabase
         .from('user_books')
-        .select(`
+        .select(
+          `
           isbn,
           score,
           books (
@@ -106,7 +121,8 @@ const Profile: React.FC = () => {
             publisher,
             year
           )
-        `)
+        `,
+        )
         .eq('user_id', user.id)
         .order('score', { ascending: false });
 
@@ -117,30 +133,38 @@ const Profile: React.FC = () => {
     }
   }, [user]);
 
+  /* ---------- initial fetch ---------- */
   useEffect(() => {
+    fetchUserProfile();
     fetchFavoriteGenres();
     fetchUserBooks();
-  }, [fetchFavoriteGenres, fetchUserBooks]);
+  }, [fetchUserProfile, fetchFavoriteGenres, fetchUserBooks]);
 
+  /* ---------- refetch when screen gains focus ---------- */
   useFocusEffect(
     useCallback(() => {
+      fetchUserProfile();
       fetchFavoriteGenres();
       fetchUserBooks();
-    }, [fetchFavoriteGenres, fetchUserBooks])
+    }, [fetchUserProfile, fetchFavoriteGenres, fetchUserBooks]),
   );
 
+  /* ---------- helpers ---------- */
   const getProfileImageUri = () => {
     if (!profilePicPath) return null;
-    return supabase.storage.from('avatars').getPublicUrl(`${profilePicPath}`).data.publicUrl;
+    return supabase.storage.from('avatars').getPublicUrl(profilePicPath).data.publicUrl;
   };
 
+  /* --------------------------- render --------------------------- */
   return (
     <View style={styles.container}>
+      {/* sign-out */}
       <View style={styles.signOutButton}>
         <Button title="Sign Out" onPress={handleSignOut} />
       </View>
       {errorText ? <Text style={styles.error}>{errorText}</Text> : null}
 
+      {/* user profile info */}
       <View style={styles.profileContainer}>
         <Image
           source={
@@ -161,13 +185,15 @@ const Profile: React.FC = () => {
                 })
               }
             >
-              <FontAwesome name="pencil" size={18} color="gray" style={{ marginLeft: 8 }} />
+              <FontAwesome
+ name="pencil" size={18} color="gray" style={{ marginLeft: 8 }} />
             </TouchableOpacity>
           </View>
           <Text style={styles.bio}>{bio}</Text>
         </View>
       </View>
 
+      {/* stats */}
       <View style={styles.statsContainer}>
         <View style={styles.statRow}>
           <Text style={styles.statCategory}>Top Genres</Text>
@@ -181,6 +207,7 @@ const Profile: React.FC = () => {
         </View>
       </View>
 
+      {/* bookshelf header */}
       <View style={styles.headerContainer}>
         <FontAwesome name="book" size={20} color="#000" style={styles.bookIcon} />
         <Text style={styles.readingListHeader}>My Bookshelf</Text>
@@ -193,20 +220,25 @@ const Profile: React.FC = () => {
         contentContainerStyle={{ paddingBottom: 80 }}
         renderItem={({ item }) => {
           const book = item.books;
-          const bookCoverUrl = getBookCoverUrl(book.cover_bucket_filepath, book.cover_url);
+          const cover = getBookCoverUrl(
+            book.cover_bucket_filepath,
+            book.cover_url,
+          );
 
           return (
             <View>
               <View style={styles.bookItem}>
                 <Image
-                  source={bookCoverUrl ? { uri: bookCoverUrl } : require('../assets/placeholders/missing_book.png')}
+                  source={
+                    cover ? { uri: cover } : require('../assets/placeholders/missing_book.png')
+                  }
                   style={styles.bookCover}
                 />
                 <View style={styles.bookInfo}>
                   <Text style={styles.bookTitle}>{book.title}</Text>
                   <Text style={styles.bookAuthor}>{book.author}</Text>
                 </View>
-                <Text style={[styles.ratingText, { color: getRatingColor(item.score) }]}>
+                <Text style={[styles.ratingText, { color: getRatingColor(item.score) }]}> 
                   {item.score.toFixed(1)}
                 </Text>
               </View>
@@ -219,6 +251,9 @@ const Profile: React.FC = () => {
   );
 };
 
+export default Profile;
+
+/* -------------------------------- styles -------------------------------- */
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff', padding: 20, paddingTop: 90 },
   signOutButton: { position: 'absolute', top: 40, right: 20 },
@@ -244,5 +279,3 @@ const styles = StyleSheet.create({
   ratingText: { fontSize: 16, fontWeight: 'bold' },
   separator: { height: 1, backgroundColor: '#ddd', marginVertical: 5 },
 });
-
-export default Profile;
