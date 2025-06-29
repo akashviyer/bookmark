@@ -1,53 +1,53 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { View, Text, Image, FlatList, StyleSheet, Button, TouchableOpacity } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import { useAuth } from '../AuthProvider'; // Adjust path
-import { supabase } from '../../supabase'; // Adjust path
-import { useFocusEffect } from '@react-navigation/native';
+import { useAuth } from '../AuthProvider';
+import { supabase } from '../../supabase';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../assets/types.tsx';
 
-// For color-coding the user score (or rating)
+
 const getRatingColor = (score: number) => {
-  // Example: scale from 1–10 mapped to hue range [0..120]
   const hue = ((score - 1) / 9) * 120;
   return `hsl(${hue}, 70%, 50%)`;
 };
 
-// Represents the `books` table structure
 interface Book {
   isbn: string;
   title: string;
-  genres: string[]; 
-  cover_bucket_filepath: string | null; // Path in storage
-  cover_url: string | null; // Fallback URL (e.g., Open Library)
+  genres: string[];
+  cover_bucket_filepath: string | null;
+  cover_url: string | null;
   author: string;
   publisher: string;
   year: number;
 }
 
-// Represents a row in `user_books` joined with its `books` record
 interface UserBookRow {
-  isbn: string;     // from user_books
-  score: number;    // from user_books
-  books: Book;      // joined book row
+  isbn: string;
+  score: number;
+  books: Book;
 }
 
-// Function to determine which cover URL to use
 const getBookCoverUrl = (filepath: string | null, fallbackUrl: string | null) => {
   if (filepath) {
     return supabase.storage.from('covers').getPublicUrl(filepath).data.publicUrl;
   }
-  return fallbackUrl || null; // Use Open Library or another source if no storage path exists
+  return fallbackUrl || null;
 };
 
 const Profile: React.FC = () => {
   const { user, signOut } = useAuth();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [errorText, setErrorText] = useState('');
   const [userBooks, setUserBooks] = useState<UserBookRow[]>([]);
   const [favoriteGenres, setFavoriteGenres] = useState<string[]>([]);
   const [bio, setBio] = useState('');
+  const [profilePicPath, setProfilePicPath] = useState<string | null>(null);
+
   const username = user?.user_metadata.display_name ?? 'Unknown User';
 
-  // Handle sign out
   const handleSignOut = async () => {
     setErrorText('');
     const { error } = await signOut();
@@ -56,37 +56,31 @@ const Profile: React.FC = () => {
     }
   };
 
-  // Fetch user's bio from Supabase
   useEffect(() => {
     if (!user) return;
-
-    const fetchBio = async () => {
+    const fetchUserProfile = async () => {
       try {
         const { data, error } = await supabase
           .from('users')
-          .select('bio')
+          .select('bio, profile_pic')
           .eq('id', user.id)
           .single();
-
         if (error) throw error;
-        if (!data) return;
-
-        setBio(data.bio);
+        if (data) {
+          setBio(data.bio);
+          setProfilePicPath(data.profile_pic);
+        }
       } catch (err: any) {
         setErrorText(err.message);
       }
     };
-
-    fetchBio();
+    fetchUserProfile();
   }, [user]);
-
 
   const fetchFavoriteGenres = useCallback(async () => {
     if (!user) return;
     try {
-      const { data, error } = await supabase.rpc('get_favorite_genres', {
-        user_id: user.id,
-      });
+      const { data, error } = await supabase.rpc('get_favorite_genres', { user_id: user.id });
       if (error) throw error;
       setFavoriteGenres(data ?? []);
     } catch (err: any) {
@@ -94,10 +88,8 @@ const Profile: React.FC = () => {
     }
   }, [user]);
 
-  // Fetch user's marked books from Supabase
   const fetchUserBooks = useCallback(async () => {
     if (!user) return;
-
     try {
       const { data, error } = await supabase
         .from('user_books')
@@ -119,9 +111,7 @@ const Profile: React.FC = () => {
         .order('score', { ascending: false });
 
       if (error) throw error;
-      if (!data) return;
-
-      setUserBooks(data as unknown as UserBookRow[]);
+      if (data) setUserBooks(data as unknown as UserBookRow[]);
     } catch (err: any) {
       setErrorText(err.message);
     }
@@ -139,6 +129,11 @@ const Profile: React.FC = () => {
     }, [fetchFavoriteGenres, fetchUserBooks])
   );
 
+  const getProfileImageUri = () => {
+    if (!profilePicPath) return null;
+    return supabase.storage.from('avatars').getPublicUrl(`${profilePicPath}`).data.publicUrl;
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.signOutButton}>
@@ -146,23 +141,39 @@ const Profile: React.FC = () => {
       </View>
       {errorText ? <Text style={styles.error}>{errorText}</Text> : null}
 
-      {/* Profile Info */}
       <View style={styles.profileContainer}>
         <Image
-          source={require('../assets/placeholders/bookmark_pfp.jpg')}
+          source={
+            getProfileImageUri()
+              ? { uri: getProfileImageUri()! }
+              : require('../assets/placeholders/bookmark_pfp.jpg')
+          }
           style={styles.profilePic}
         />
         <View style={styles.userInfo}>
-          <Text style={styles.username}>{username}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={styles.username}>{username}</Text>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate('EditProfile', {
+                  bio,
+                  profilePicUri: getProfileImageUri(),
+                })
+              }
+            >
+              <FontAwesome name="pencil" size={18} color="gray" style={{ marginLeft: 8 }} />
+            </TouchableOpacity>
+          </View>
           <Text style={styles.bio}>{bio}</Text>
         </View>
       </View>
 
-      {/* Stats Section */}
       <View style={styles.statsContainer}>
         <View style={styles.statRow}>
           <Text style={styles.statCategory}>Top Genres</Text>
-          <Text style={styles.statValue}>{favoriteGenres.length > 0 ? favoriteGenres.join(', ') : 'Not enough data'}</Text>
+          <Text style={styles.statValue}>
+            {favoriteGenres.length > 0 ? favoriteGenres.join(', ') : 'Not enough data'}
+          </Text>
         </View>
         <View style={styles.statRow}>
           <Text style={styles.statCategory}>Books Read</Text>
@@ -170,14 +181,12 @@ const Profile: React.FC = () => {
         </View>
       </View>
 
-      {/* Reading List Header */}
       <View style={styles.headerContainer}>
         <FontAwesome name="book" size={20} color="#000" style={styles.bookIcon} />
         <Text style={styles.readingListHeader}>My Bookshelf</Text>
       </View>
       <View style={styles.headerSeparator} />
 
-      {/* Book List */}
       <FlatList
         data={userBooks}
         keyExtractor={(item) => item.isbn}
@@ -197,7 +206,6 @@ const Profile: React.FC = () => {
                   <Text style={styles.bookTitle}>{book.title}</Text>
                   <Text style={styles.bookAuthor}>{book.author}</Text>
                 </View>
-
                 <Text style={[styles.ratingText, { color: getRatingColor(item.score) }]}>
                   {item.score.toFixed(1)}
                 </Text>

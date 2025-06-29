@@ -9,3 +9,13 @@ export type Book = {
     isbn?: string[];
   };
   
+  export type RootStackParamList = {
+    Tabs: undefined;
+    EditProfile: {
+      bio: string;
+      profilePicUri: string | null;
+    };
+    Login: undefined;
+    Register: undefined;
+  };
+  

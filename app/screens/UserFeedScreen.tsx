@@ -14,8 +14,6 @@ import { Heart, MessageCircle } from "lucide-react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback } from "react";
 
-
-
 type FeedItem = {
   id: number;
   user_id: string;
