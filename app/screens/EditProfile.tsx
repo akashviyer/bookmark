@@ -19,7 +19,10 @@ import type { RouteProp } from '@react-navigation/native';
 import { supabase } from '../../supabase';
 import { useAuth } from '../AuthProvider';
 
-// debug helper – strip in prod
+/* ---------------- constants ---------------- */
+const MAX_BIO_LEN = 150;
+
+/* ---------------- debug helper ---------------- */
 const log = (...args: any[]) => console.log('[EditProfile]', ...args);
 
 const EditProfileScreen: React.FC = () => {
@@ -29,26 +32,28 @@ const EditProfileScreen: React.FC = () => {
   const { user } = useAuth();
 
   /* ---------------- state ---------------- */
-  const [bio, setBio]           = useState(initialBio);
+  const [bio, setBio] = useState(initialBio);
   const [imageUri, setImageUri] = useState<string | null>(profilePicUri ?? null);
-  const [uploading, setUploading]           = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [newImageSelected, setNewImageSelected] = useState(false);
 
-  /* ---------- detect changes ---------- */
-  const changesMade = newImageSelected || bio.trim() !== initialBio.trim();
+  /* ---------- derived booleans ---------- */
+  const isBioTooLong  = bio.length > MAX_BIO_LEN;
+  const textChanged   = bio.trim() !== initialBio.trim();
+  const changesMade   = (newImageSelected || textChanged) && !isBioTooLong;
 
   /* ---------- pick image ---------- */
   const pickImage = async () => {
     const { granted } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!granted) {
-      Alert.alert('Permission needed', 'Camera-roll access is required.');
+      Alert.alert('Permission needed', 'Camera‑roll access is required.');
       return;
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing : true,
-      quality       : 0.8,
+      mediaTypes  : ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality     : 0.8,
     });
 
     if (!result.canceled) {
@@ -58,14 +63,12 @@ const EditProfileScreen: React.FC = () => {
   };
 
   /* ---------- helper: uri → Blob ---------- */
-  const uriToBlob = async (uri: string): Promise<Blob> =>
-    (await fetch(uri)).blob();
+  const uriToBlob = async (uri: string): Promise<Blob> => (await fetch(uri)).blob();
 
   /* ---------- upload pipeline ---------- */
   const uploadProfilePicture = async (): Promise<string> => {
     if (!user || !imageUri) throw new Error('No user or image');
 
-    // compress & resize
     const manipulated = await ImageManipulator.manipulateAsync(
       imageUri,
       [{ resize: { width: 1024 } }],
@@ -75,9 +78,8 @@ const EditProfileScreen: React.FC = () => {
     const blob = await uriToBlob(manipulated.uri);
     const filePath = `${user.id}_${Date.now()}`;
 
-    // signed URL → PUT
-    const { data, error } = await supabase
-      .storage.from('avatars')
+    const { data, error } = await supabase.storage
+      .from('avatars')
       .createSignedUploadUrl(filePath, { upsert: true });
     if (error || !data?.signedUrl) throw error || new Error('Signed URL fail');
 
@@ -88,42 +90,37 @@ const EditProfileScreen: React.FC = () => {
     });
     if (!put.ok) throw new Error('Upload failed: ' + put.status);
 
-    return filePath;        // relative path saved in DB
+    return filePath;
   };
 
   /* ---------- save handler ---------- */
   const handleSave = async () => {
     if (!user || !changesMade) return;
-
     setUploading(true);
+
     try {
-      let avatarPath: string | undefined;  // undefined when unchanged
+      let avatarPath: string | undefined;
       if (newImageSelected) avatarPath = await uploadProfilePicture();
 
-      // build payload only with changed fields
       const payload: Record<string, any> = { bio };
       if (avatarPath) payload.profile_pic = avatarPath;
 
       const { data: { session } } = await supabase.auth.getSession();
       const accessToken = session?.access_token;
 
-      const res = await fetch(
-        `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/update-profile`,
-        {
-          method : 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization : `Bearer ${accessToken}`,
-          },
-          body: JSON.stringify(payload),
+      const res = await fetch(`${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/update-profile`, {
+        method : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization : `Bearer ${accessToken}`,
         },
-      );
+        body: JSON.stringify(payload),
+      });
 
       if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.error || 'Failed to update profile');
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to update profile');
       }
-
       navigation.goBack();
     } catch (err: any) {
       Alert.alert('Error', err.message);
@@ -137,7 +134,7 @@ const EditProfileScreen: React.FC = () => {
     <View style={styles.container}>
       {/* back arrow */}
       <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-        <ArrowLeft size={24} color='#4e1612' />
+        <ArrowLeft size={24} color="#4e1612" />
       </TouchableOpacity>
 
       {/* done button */}
@@ -146,17 +143,13 @@ const EditProfileScreen: React.FC = () => {
         disabled={!changesMade || uploading}
         onPress={handleSave}
       >
-        {uploading
-          ? <ActivityIndicator color='#4e1612' />
-          : <Text style={styles.doneText}>Done</Text>}
+        {uploading ? <ActivityIndicator color="#4e1612" /> : <Text style={styles.doneText}>Done</Text>}
       </TouchableOpacity>
 
-      {/* avatar + picker */}
+      {/* avatar */}
       <View style={styles.content}>
         <Image
-          source={imageUri
-            ? { uri: imageUri }
-            : require('../assets/placeholders/bookmark_pfp.jpg')}
+          source={imageUri ? { uri: imageUri } : require('../assets/placeholders/bookmark_pfp.jpg')}
           style={styles.profilePic}
         />
         <TouchableOpacity onPress={pickImage}>
@@ -170,10 +163,15 @@ const EditProfileScreen: React.FC = () => {
         <TextInput
           value={bio}
           onChangeText={setBio}
-          placeholder='Tell us about yourself...'
+          placeholder="Tell us about yourself..."
           multiline
           style={styles.bioInput}
         />
+        {isBioTooLong && (
+          <Text style={styles.errorText}>
+            Bio must be {MAX_BIO_LEN} characters or fewer ({bio.length}).
+          </Text>
+        )}
       </View>
     </View>
   );
@@ -203,4 +201,5 @@ const styles = StyleSheet.create({
     fontSize    : 14,
     color       : '#000',
   },
+  errorText   : { color: 'red', marginTop: 4, fontSize: 12 },
 });

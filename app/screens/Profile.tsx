@@ -18,11 +18,25 @@ import {
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../assets/types';
 
+/* --------------------------------------------------------- */
+// helpers
 const getRatingColor = (score: number) => {
   const hue = ((score - 1) / 9) * 120;
   return `hsl(${hue}, 70%, 50%)`;
 };
 
+const getBookCoverUrl = (
+  filepath: string | null,
+  fallbackUrl: string | null,
+) => {
+  if (filepath) {
+    return supabase.storage.from('covers').getPublicUrl(filepath).data.publicUrl;
+  }
+  return fallbackUrl ?? null;
+};
+
+/* --------------------------------------------------------- */
+// Types
 interface Book {
   isbn: string;
   title: string;
@@ -40,15 +54,10 @@ interface UserBookRow {
   books: Book;
 }
 
-const getBookCoverUrl = (
-  filepath: string | null,
-  fallbackUrl: string | null,
-) => {
-  if (filepath) {
-    return supabase.storage.from('covers').getPublicUrl(filepath).data.publicUrl;
-  }
-  return fallbackUrl ?? null;
-};
+interface FollowCounts {
+  followers: number;
+  following: number;
+}
 
 /* --------------------------------------------------------- */
 const Profile: React.FC = () => {
@@ -61,16 +70,17 @@ const Profile: React.FC = () => {
   const [favoriteGenres, setFavoriteGenres] = useState<string[]>([]);
   const [bio, setBio] = useState('');
   const [profilePicPath, setProfilePicPath] = useState<string | null>(null);
-
+  const [followCounts, setFollowCounts] = useState<FollowCounts | null>(null);
   const username = user?.user_metadata.display_name ?? 'Unknown User';
 
+  /* ---------- sign‑out ---------- */
   const handleSignOut = async () => {
     setErrorText('');
     const { error } = await signOut();
     if (error) setErrorText(error.message);
   };
 
-  /* ---------- profile, books, genres fetching ---------- */
+  /* ---------- profile, books, genres, followers fetching ---------- */
   const fetchUserProfile = useCallback(async () => {
     if (!user) return;
     try {
@@ -133,12 +143,26 @@ const Profile: React.FC = () => {
     }
   }, [user]);
 
+  const fetchFollowCounts = useCallback(async () => {
+    if (!user) return;
+    try {
+      const { data, error } = await supabase
+        .rpc('get_follow_counts', { target: user.id })
+        .single();
+      if (error) throw error;
+      if (data) setFollowCounts(data as FollowCounts);
+    } catch (err: any) {
+      setErrorText(err.message);
+    }
+  }, [user]);
+
   /* ---------- initial fetch ---------- */
   useEffect(() => {
     fetchUserProfile();
     fetchFavoriteGenres();
     fetchUserBooks();
-  }, [fetchUserProfile, fetchFavoriteGenres, fetchUserBooks]);
+    fetchFollowCounts();
+  }, [fetchUserProfile, fetchFavoriteGenres, fetchUserBooks, fetchFollowCounts]);
 
   /* ---------- refetch when screen gains focus ---------- */
   useFocusEffect(
@@ -146,19 +170,21 @@ const Profile: React.FC = () => {
       fetchUserProfile();
       fetchFavoriteGenres();
       fetchUserBooks();
-    }, [fetchUserProfile, fetchFavoriteGenres, fetchUserBooks]),
+      fetchFollowCounts();
+    }, [fetchUserProfile, fetchFavoriteGenres, fetchUserBooks, fetchFollowCounts]),
   );
 
   /* ---------- helpers ---------- */
   const getProfileImageUri = () => {
     if (!profilePicPath) return null;
-    return supabase.storage.from('avatars').getPublicUrl(profilePicPath).data.publicUrl;
+    return supabase.storage.from('avatars').getPublicUrl(profilePicPath).data
+      .publicUrl;
   };
 
   /* --------------------------- render --------------------------- */
   return (
     <View style={styles.container}>
-      {/* sign-out */}
+      {/* sign‑out */}
       <View style={styles.signOutButton}>
         <Button title="Sign Out" onPress={handleSignOut} />
       </View>
@@ -175,6 +201,7 @@ const Profile: React.FC = () => {
           style={styles.profilePic}
         />
         <View style={styles.userInfo}>
+          {/* username + edit */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={styles.username}>{username}</Text>
             <TouchableOpacity
@@ -186,13 +213,28 @@ const Profile: React.FC = () => {
               }
             >
               <FontAwesome
- name="pencil" size={18} color="gray" style={{ marginLeft: 8 }} />
+                name="pencil"
+                size={18}
+                color="gray"
+                style={{ marginLeft: 8 }}
+              />
             </TouchableOpacity>
           </View>
           <Text style={styles.bio}>{bio}</Text>
         </View>
       </View>
-
+      
+      {/* followers / following */}
+      <View style={styles.followContainer}>
+        <View style={styles.followColumn}>
+          <Text style={styles.followLabel}>Followers</Text>
+          <Text style={styles.followNumber}>{followCounts?.followers ?? 0}</Text>
+        </View>
+        <View style={styles.followColumn}>
+          <Text style={styles.followLabel}>Following</Text>
+          <Text style={styles.followNumber}>{followCounts?.following ?? 0}</Text>
+        </View>
+      </View>
       {/* stats */}
       <View style={styles.statsContainer}>
         <View style={styles.statRow}>
@@ -261,6 +303,10 @@ const styles = StyleSheet.create({
   profileContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
   profilePic: { width: 80, height: 80, borderRadius: 40, marginRight: 15 },
   userInfo: { flex: 1 },
+  followContainer: { flexDirection: 'row', marginBottom: 4 },
+  followColumn: { alignItems: 'center', marginHorizontal: 20 },
+  followLabel: { fontSize: 15, fontWeight: 'bold', color: '#000' },
+  followNumber: { fontSize: 15, color: '#000' },
   username: { fontSize: 22, fontWeight: 'bold', color: '#000' },
   bio: { fontSize: 14, color: '#000' },
   statsContainer: { marginBottom: 20 },
