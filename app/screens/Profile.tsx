@@ -240,7 +240,7 @@ const Profile: React.FC = () => {
         <View style={styles.statRow}>
           <Text style={styles.statCategory}>Top Genres</Text>
           <Text style={styles.statValue}>
-            {favoriteGenres.length > 0 ? favoriteGenres.join(', ') : 'Not enough data'}
+            {favoriteGenres.length > 0 ? favoriteGenres.join(', ') : 'Not enough books added'}
           </Text>
         </View>
         <View style={styles.statRow}>

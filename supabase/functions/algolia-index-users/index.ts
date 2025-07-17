@@ -20,7 +20,7 @@ serve(async (_req) => {
     // Fetch all users with needed fields
     const { data: users, error } = await supabase
       .from("users")
-      .select("id, username, is_private, favorite_genres");
+      .select("id, username, is_private, favorite_genres, profile_pic");
 
     if (error) {
       console.error("Supabase error:", error.message);
