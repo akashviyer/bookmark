@@ -49,7 +49,7 @@ interface FollowCounts {
 
 const UserProfile: React.FC = () => {
   const router = useRouter();
-  const { username, avatar_url, user_id: target_user_id } = useLocalSearchParams();
+  const { username, display_name, avatar_url, user_id: target_user_id } = useLocalSearchParams();
   const [bio, setBio] = useState('');
   const [userBooks, setUserBooks] = useState<UserBookRow[]>([]);
   const [favoriteGenres, setFavoriteGenres] = useState<string[]>([]);
@@ -151,7 +151,8 @@ const UserProfile: React.FC = () => {
           style={styles.profilePic}
         />
         <View style={styles.userInfo}>
-          <Text style={styles.username}>{username}</Text>
+          <Text style={styles.displayName}>{display_name}</Text>
+          <Text style={styles.usernameText}>@{username}</Text>
           <Text style={styles.bio}>{bio}</Text>
         </View>
       </View>
@@ -242,7 +243,16 @@ const styles = StyleSheet.create({
   profileContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
   profilePic: { width: 80, height: 80, borderRadius: 40, marginRight: 15 },
   userInfo: { flex: 1 },
-  username: { fontSize: 22, fontWeight: 'bold', color: '#000' },
+  displayName: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#000',
+  },
+  usernameText: {
+    fontSize: 14,
+    color: 'gray',
+    marginTop: 2,
+  },
   bio: { fontSize: 14, color: '#000' },
   followButton: {
     alignSelf: 'center',

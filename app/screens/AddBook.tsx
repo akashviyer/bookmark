@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -6,6 +6,7 @@ import {
   Text,
   ActivityIndicator,
   TouchableOpacity,
+  Dimensions
 } from "react-native";
 import { Image as ExpoImage} from "expo-image";
 import colors from "../assets/colors";
@@ -17,6 +18,12 @@ import { fetchUsers } from "../utils/fetchUsers";
 import { Book } from "../assets/types";
 import { supabase } from "../../supabase";
 import { getStorageUrl } from "../utils/getStorageUrl";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+} from "react-native-reanimated";
+
 
 const AddBook: React.FC = () => {
   const router = useRouter();
@@ -26,6 +33,10 @@ const AddBook: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [showTabs, setShowTabs] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<"Books" | "Profiles">("Books");
+  
+  const screenWidth = Dimensions.get("window").width;
+  const tabWidth = screenWidth / 2;
+  const underlineTranslateX = useSharedValue(0);
 
   const debouncedFetchBooks = useCallback(
     debounce(async (text) => {
@@ -39,6 +50,9 @@ const AddBook: React.FC = () => {
   const handleTabSwitch = (tab: "Books" | "Profiles") => {
     setActiveTab(tab);
   
+    const index = tab === "Books" ? 0 : 1;
+    underlineTranslateX.value = withTiming(index * tabWidth, { duration: 200 });
+
     if (query.trim() === "") return;
   
     setLoading(true);
@@ -112,6 +126,18 @@ const AddBook: React.FC = () => {
     });
   };
 
+    const underlineStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: underlineTranslateX.value }],
+  }));
+
+  useEffect(() => {
+    // Set underline to correct position on first tab open
+    if (showTabs) {
+      const index = activeTab === "Books" ? 0 : 1;
+      underlineTranslateX.value = index * tabWidth;
+    }
+  }, [showTabs]);
+
   return (
     <View style={styles.container}>
       <SearchBar
@@ -129,10 +155,7 @@ const AddBook: React.FC = () => {
             {["Books", "Profiles"].map((tab) => (
               <TouchableOpacity
                 key={tab}
-                style={[
-                  styles.tabButton,
-                  activeTab === tab && styles.activeTab,
-                ]}
+                style={styles.tabButton}
                 onPress={() => debouncedTabSwitch(tab as "Books" | "Profiles")}
               >
                 <Text
@@ -145,6 +168,7 @@ const AddBook: React.FC = () => {
                 </Text>
               </TouchableOpacity>
             ))}
+            <Animated.View style={[styles.underline, underlineStyle]} />
           </View>
 
           {activeTab === "Books" ? (
@@ -210,6 +234,7 @@ const AddBook: React.FC = () => {
                       router.push({
                         pathname: "/users/[username]",
                         params: {
+                          display_name: item.display_name,
                           username: item.username,
                           avatar_url: avatarUrl, 
                           user_id: item.objectID,
@@ -247,7 +272,7 @@ const AddBook: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: "center",
+    alignItems: "stretch",
     justifyContent: "flex-start",
     backgroundColor: colors.bm_white,
     paddingTop: 80,
@@ -261,7 +286,7 @@ const styles = StyleSheet.create({
   },
   tabButton: {
     paddingVertical: 8,
-    paddingHorizontal: 20,
+    paddingHorizontal: 73,
     borderBottomWidth: 2,
     borderColor: "transparent",
   },
@@ -276,11 +301,20 @@ const styles = StyleSheet.create({
     color: colors.camel,
     fontWeight: "bold",
   },
+  underline: {
+    position: "absolute",
+    bottom: 0,
+    left: '0%',
+    width: '50%',
+    height: 2,
+    backgroundColor: colors.camel,
+  },
   bookItem: {
     flexDirection: "row",
     paddingVertical: 10,
-    width: "75%",
+    width: "100%",
     paddingHorizontal: 20,
+    alignItems: "flex-start",
   },
   bookCover: {
     width: 80,
@@ -317,6 +351,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderBottomWidth: 1,
     borderBottomColor: "#eee",
+    width: "100%",
   },
   avatar: {
     width: 48,

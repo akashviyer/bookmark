@@ -4,7 +4,7 @@ import usersIndex from './algoliaClient';
 export const fetchUsers = async (query: string) => {
   try {
     const response = await usersIndex.search(query, {
-      hitsPerPage: 10,
+      hitsPerPage: 20,
     });
 
     return response.hits;

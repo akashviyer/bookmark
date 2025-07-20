@@ -72,6 +72,7 @@ const Profile: React.FC = () => {
   const [profilePicPath, setProfilePicPath] = useState<string | null>(null);
   const [followCounts, setFollowCounts] = useState<FollowCounts | null>(null);
   const username = user?.user_metadata.display_name ?? 'Unknown User';
+  const [displayName, setDisplayName] = useState('');
 
   /* ---------- sign‑out ---------- */
   const handleSignOut = async () => {
@@ -86,13 +87,14 @@ const Profile: React.FC = () => {
     try {
       const { data, error } = await supabase
         .from('users')
-        .select('bio, profile_pic')
+        .select('display_name, bio, profile_pic')
         .eq('id', user.id)
         .single();
       if (error) throw error;
       if (data) {
         setBio(data.bio);
         setProfilePicPath(data.profile_pic);
+        setDisplayName(data.display_name);
       }
     } catch (err: any) {
       setErrorText(err.message);
@@ -203,7 +205,10 @@ const Profile: React.FC = () => {
         <View style={styles.userInfo}>
           {/* username + edit */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={styles.username}>{username}</Text>
+            <View>
+                <Text style={styles.displayName}>{displayName || 'Unknown User'}</Text>
+                <Text style={styles.usernameText}>@{user?.user_metadata.username || user?.email?.split("@")[0]}</Text>
+            </View>
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate('EditProfile', {
@@ -303,11 +308,20 @@ const styles = StyleSheet.create({
   profileContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
   profilePic: { width: 80, height: 80, borderRadius: 40, marginRight: 15 },
   userInfo: { flex: 1 },
+  displayName: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#000'
+  },
+  usernameText: {
+    fontSize: 16,
+    color: '#555',
+    marginLeft: 4,
+  },
   followContainer: { flexDirection: 'row', marginBottom: 4 },
   followColumn: { alignItems: 'center', marginHorizontal: 20 },
   followLabel: { fontSize: 15, fontWeight: 'bold', color: '#000' },
   followNumber: { fontSize: 15, color: '#000' },
-  username: { fontSize: 22, fontWeight: 'bold', color: '#000' },
   bio: { fontSize: 14, color: '#000' },
   statsContainer: { marginBottom: 20 },
   statRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 },
