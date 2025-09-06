@@ -14,7 +14,7 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { ArrowLeft } from 'lucide-react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { RootStackParamList } from '../assets/types';
+import type { RootStackParamList } from '../assets/types.tsx';
 import type { RouteProp } from '@react-navigation/native';
 import { supabase } from '../../supabase';
 import { useAuth } from '../AuthProvider';
@@ -105,8 +105,8 @@ const EditProfileScreen: React.FC = () => {
       const payload: Record<string, any> = { bio };
       if (avatarPath) payload.profile_pic = avatarPath;
 
-      const { data: { session } } = await supabase.auth.getSession();
-      const accessToken = session?.access_token;
+      const session = await supabase.auth.getSession();
+      const accessToken = session.data.session?.access_token;
 
       const res = await fetch(`${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/update-profile`, {
         method : 'POST',
