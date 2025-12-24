@@ -13,6 +13,7 @@ import {
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "../../supabase";
 import colors from "../assets/colors";
+import { ArrowLeft } from "lucide-react-native";
 
 export default function Thoughts() {
   const { id, title, author, year, publisher, cover, subject, isbn } =
@@ -74,8 +75,21 @@ export default function Thoughts() {
             // Navigate to comparisons page with first comparison
             router.push({
               pathname: "/books/comparisons",
-              params: { comparisonId: data.comparisonId },
+              params: {
+                comparisonId: data.comparisonId,
+                bookA: JSON.stringify({
+                  isbn: isbn ?? "",
+                  title: title ?? "",
+                  cover_url: cover ?? null,
+                }),
+                bookB: JSON.stringify({
+                  isbn: data.book?.isbn ?? "",
+                  title: data.book?.title ?? "",
+                  cover_url: data.book?.cover_url ?? null,
+                }),
+              },
             });
+
           } catch (err: any) {
             Alert.alert("Error", err.message);
           } finally {
@@ -91,6 +105,9 @@ export default function Thoughts() {
       behavior={Platform.select({ ios: "padding", android: undefined })}
       style={styles.container}
     >
+      <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+        <ArrowLeft size={28} color={colors.coffee} />
+      </TouchableOpacity>
       <Text style={styles.prompt}>What did you think of "{title}"?</Text>
       <TextInput
         style={styles.input}
@@ -103,7 +120,7 @@ export default function Thoughts() {
         onChangeText={setThoughts}
       />
       <Text style={styles.charCount}>{thoughts.length}/500</Text>
-
+    
       <View style={styles.buttonRow}>
         <TouchableOpacity
           style={[styles.nextButton, !thoughts.trim() && styles.disabled]}
@@ -166,4 +183,5 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "white",
   },
+  backButton: { position: "absolute", top: 50, left: 20, zIndex: 10, padding: 10 }
 });

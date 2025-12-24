@@ -11,6 +11,7 @@ import {
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "../../supabase";
 import colors from "../assets/colors";
+import { ArrowLeft } from "lucide-react-native";
 
 type ComparisonBook = {
   isbn: string;
@@ -27,7 +28,12 @@ type ComparisonData = {
 };
 
 export default function Comparisons() {
-  const { comparisonId } = useLocalSearchParams<{ comparisonId: string }>();
+  const { comparisonId, bookA, bookB } = useLocalSearchParams<{
+  comparisonId: string;
+  bookA: string;
+  bookB: string;
+}>();
+
   const router = useRouter();
 
   const [comparison, setComparison] = useState<ComparisonData | null>(null);
@@ -35,23 +41,21 @@ export default function Comparisons() {
 
   // Fetch first comparison from compare-init param
   useEffect(() => {
-    if (!comparisonId) return;
-    const fetchInitial = async () => {
-      try {
-        setLoading(true);
-        // In a real flow, Thoughts.tsx already called compare-init and passed back the first pair
-        // Here we could optionally re-fetch that pair by hitting compare-next with no winner
-        setComparison({
-          comparisonId: comparisonId as string,
-          bookA: { isbn: "", title: "Loading...", cover_url: null },
-          bookB: { isbn: "", title: "Loading...", cover_url: null },
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchInitial();
-  }, [comparisonId]);
+    if (!comparisonId || !bookA || !bookB) return;
+    try {
+      const parsedA: ComparisonBook = JSON.parse(bookA);
+      const parsedB: ComparisonBook = JSON.parse(bookB);
+
+      setComparison({
+        comparisonId,
+        bookA: parsedA,
+        bookB: parsedB,
+      });
+    } catch (err) {
+      console.error("❌ Failed to parse book params:", err);
+    }
+  }, [comparisonId, bookA, bookB]);
+
 
   const handleChoice = async (winner: "A" | "B") => {
     if (!comparison) return;
@@ -119,6 +123,9 @@ export default function Comparisons() {
 
   return (
     <View style={styles.container}>
+      <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+        <ArrowLeft size={28} color={colors.coffee} />
+      </TouchableOpacity>
       <Text style={styles.header}>Which book did you enjoy more?</Text>
 
       <View style={styles.row}>
