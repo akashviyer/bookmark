@@ -6,6 +6,10 @@ Bookmark is a cross-platform mobile app (iOS and Android) built with React Nativ
 
 > 🚧 **Status: in active development.** The core reading, profile, and social features work end to end. The comparison-based ranking system is being built now. See the [roadmap](#roadmap).
 
+<p align="center">
+  <img src="docs/screenshots/login.png" alt="Bookmark sign-in screen on iPhone" width="260" />
+</p>
+
 ---
 
 ## Features
