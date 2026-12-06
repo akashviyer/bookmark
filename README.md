@@ -17,7 +17,6 @@ Bookmark is a cross-platform mobile app (iOS and Android) built with React Nativ
 
 ## Features
 
-### Working now
 - **Authentication:** email/password sign-up and login with Supabase Auth.
 - **Book search:** search millions of titles through the Open Library API. Results are deduplicated and filtered to drop study guides, box sets, and entries without covers.
 - **Personal library:** add books to your reading list. Covers are copied into Supabase Storage so they load fast and reliably.
@@ -26,9 +25,6 @@ Bookmark is a cross-platform mobile app (iOS and Android) built with React Nativ
 - **User search:** search for other readers by name or username, powered by Algolia. An Edge Function keeps the search index in sync with the user table.
 - **Follow system:** follow and unfollow other readers.
 - **Activity feed:** a feed of recent activity from people you follow. It's built with a Postgres RPC and cached in Redis to keep load times low.
-
-### In progress
-- **Comparison-based ranking:** after you finish a book, you write your thoughts and then pick which of two books you liked more. The app narrows down where the new book belongs with a binary-search-style process, so you only make a handful of comparisons instead of rating the book against your whole library. Ranking sessions are stored in Redis.
 
 ---
 
