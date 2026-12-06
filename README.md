@@ -8,7 +8,10 @@ Bookmark is a cross-platform mobile app (iOS and Android) built with React Nativ
 
 <p align="center">
   <img src="docs/screenshots/login.png" alt="Bookmark sign-in screen on iPhone" width="260" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/feed.png" alt="Bookmark activity feed showing friends' recent reads" width="260" />
 </p>
+<p align="center"><em>Sign in &nbsp;·&nbsp; Activity feed</em></p>
 
 ---
 
